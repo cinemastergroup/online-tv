@@ -845,6 +845,7 @@ function activateChannelListItem(idx) {
     const item = channelListItems[idx];
     if (!item) return;
     closeChannelList();
+    [100, 1500, 4000].forEach(t => setTimeout(reclaimKeyboardFocus, t));
     if (item.action === 'fullscreen') { toggleNativeFullscreen(); return; }
     switchChannel(item.id); // az aktív csatornára is: újraindítja (ugyanaz, mint az ikonjára kattintani)
 }
@@ -876,6 +877,16 @@ function handleBackPress() {
     openChannelList();
 }
 
+// Ha a billentyűfókusz a beágyazott lejátszóba (ok.ru / VK iframe) kerül, onnan nem érkezik meg a VISSZA gomb:
+// a fókuszt visszavesszük az oldalra
+function reclaimKeyboardFocus() {
+    const a = document.activeElement;
+    if (a && a.tagName === 'IFRAME') { try { a.blur(); } catch (e) {} }
+    try { window.focus(); } catch (e) {}
+}
+window.addEventListener('blur', () => { setTimeout(reclaimKeyboardFocus, 0); setTimeout(reclaimKeyboardFocus, 600); });
+setInterval(reclaimKeyboardFocus, 3000);
+
 document.addEventListener('click', (e) => {
     if (isChannelListOpen && !channelListEl.contains(e.target)) { closeChannelList(); }
 });
@@ -898,6 +909,11 @@ window.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('keydown', function(e) {
     const isBackKey = (e.keyCode === 27 || e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 8 ||
                        e.key === 'GoBack' || e.key === 'BrowserBack');
+    // színes gombok (piros/zöld/sárga/kék): ugyanúgy nyitják/zárják a listát (ha a TV-s böngésző a VISSZA gombot elnyeli)
+    const isColorKey = ([403, 404, 405, 406, 183, 184, 185, 186].indexOf(e.keyCode) !== -1 ||
+                        ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'ProgRed', 'ProgGreen', 'ProgYellow', 'ProgBlue'].indexOf(e.key) !== -1);
+    if (isColorKey) { e.preventDefault(); handleBackPress(); return; }
+
     if (isBackKey) {
         // VISSZA: csatornaváltó lista nyitása/zárása (az EPG-t előbb bezárja)
         e.preventDefault();
