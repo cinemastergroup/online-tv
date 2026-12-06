@@ -884,8 +884,7 @@ function reclaimKeyboardFocus() {
     if (a && a.tagName === 'IFRAME') { try { a.blur(); } catch (e) {} }
     try { window.focus(); } catch (e) {}
 }
-window.addEventListener('blur', () => { setTimeout(reclaimKeyboardFocus, 0); setTimeout(reclaimKeyboardFocus, 600); });
-setInterval(reclaimKeyboardFocus, 3000);
+// (a fókuszt csak csatornaváltás után vesszük vissza, hogy a lejátszó saját menüje – minőség, nyelv – használható maradjon)
 
 document.addEventListener('click', (e) => {
     if (isChannelListOpen && !channelListEl.contains(e.target)) { closeChannelList(); }
