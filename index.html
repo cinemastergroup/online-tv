@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>CineMaster Stream - Smart TV Live</title>
+
+    <!--PWA (telepíthető webapp) beállítások -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#cf0202">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <!-- iOS-specifikus: enélkül nem jelenik meg helyesen "Kezdőképernyőhöz adás" után -->
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CineMaster">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #090a0e; --panel-color: #141821; --accent-color: #cf0202; --text-color: #e3e8f0; --border-color: #262f3d; }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg-color); color: var(--text-color); font-family: 'Segoe UI', Tahoma, sans-serif; overflow-x: hidden; }
+
+        .page-wrapper { display: flex; flex-direction: column; width: 100vw; height: 100vh; box-sizing: border-box; }
+
+        .tv-container {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 230px);
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        iframe, video { width: 100%; height: 100%; border: none; background: #000; position: absolute; top: 0; left: 0; z-index: 1; display: none; }
+
+        #embedFrame {
+            z-index: 2;
+            width: 106% !important;
+            height: 112% !important;
+            top: -6% !important;
+            left: -3% !important;
+        }
+
+        .tv-watermark {
+            position: absolute;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1001 !important;
+            display: block;
+            height: auto !important;
+        }
+
+        /* korhatár logo - nem árnyékolt */
+        .tv-rating {
+            position: absolute;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1001 !important;
+            display: none;
+            height: auto !important;
+        }
+
+        /* Futószöveg (ticker): a korhatár-karika mellett jobbra kezdődik, fehér betű, 50%-os átlátszó fekete háttér */
+        .tv-ticker {
+            position: absolute;
+            display: none;
+            overflow: hidden;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            font-weight: bold;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1000 !important;
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+        }
+        .tv-ticker-track {
+            display: inline-block;
+            padding-left: 100%; /* a szöveg a jobb szélről indul */
+            white-space: nowrap;
+            will-change: transform;
+        }
+        @keyframes tickerScroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+
+        /* Magyarországi pontos idő - csak Best Hits TV csatornán, a logó alatt */
+        .hu-clock {
+            position: absolute;
+            display: none;
+            pointer-events: none;
+            z-index: 1001 !important;
+            font-family: 'Zen Dots', cursive;
+            color: #7ec8ff;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+
+        .show-notifier-band {
+            position: absolute;
+            top: 7.5%;
+            right: -100%;
+            left: auto;
+            width: 70%;
+            height: 8.5%;
+            min-height: 42px;
+            max-height: 54px;
+            background: rgba(20, 24, 33, 0.85);
+            backdrop-filter: blur(8px);
+            border-bottom: 3px solid var(--accent-color);
+            border-bottom-left-radius: 8px;
+            z-index: 1000 !important;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            box-sizing: border-box;
+            transition: right 0.5s ease-in-out;
+            box-shadow: -4px 4px 20px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        .show-notifier-band.active {
+            right: 0;
+        }
+
+        .notifier-live-text {
+            color: #ff1744;
+            font-size: 1.65vw;
+            min-font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-right: 10px;
+            letter-spacing: 1px;
+        }
+
+        .notifier-title {
+            font-size: 1.65vw;
+            min-font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info-bar {
+            width: 100%;
+            height: 230px;
+            background: var(--panel-color);
+            border-top: 1px solid var(--border-color);
+            padding: 20px 2%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 10;
+        }
+
+        .info-top-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .info-left { display: flex; flex-direction: column; }
+
+        /* EXIT gomb a cím-sor jobb oldalán */
+        .exit-btn {
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .exit-btn:hover { transform: scale(1.05); }
+        .exit-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px #ffffff;
+        }
+        .badge-live { background: #ff1744; color: white; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; width: max-content; margin-bottom: 6px; }
+        .show-title { font-size: 24px; font-weight: bold; color: #fff; }
+        .time-info { font-size: 20px; font-weight: bold; color: #8a99ad; margin-left: 15px; }
+
+        .controls-right { display: flex; gap: 15px; align-items: center; }
+
+        /* EPG és Teljes Képernyő gombok logó-képei */
+        .icon-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            line-height: 0;
+            border-radius: 14px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            flex-shrink: 0;
+        }
+        .icon-btn img {
+            display: block;
+            height: 64px;
+            width: auto;
+            border-radius: 14px;
+        }
+        .icon-btn:hover { transform: scale(1.06); }
+        /* Enyhe vizuális elválasztás a csatornaikonok és az EPG/Teljes képernyő ikonok között */
+        .channel-btn + .icon-btn { margin-left: 10px; }
+
+        .channel-selector { display: flex; gap: 12px; width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 8px; align-items: center; }
+
+        /* a csatornagombok is logó-képek; az aktív csatornát fehér szegély jelzi */
+        .channel-btn {
+            background: transparent;
+            border: 3px solid transparent;
+            padding: 3px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+            line-height: 0;
+            flex-shrink: 0;
+        }
+        .channel-btn img {
+            display: block;
+            height: 64px;
+            width: auto;
+            border-radius: 12px;
+        }
+        .channel-btn:hover { transform: scale(1.05); }
+        .channel-btn.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 14px rgba(255,255,255,0.55);
+        }
+        /* külön, jól látható jelzés a távirányítóval/nyilakkal fókuszált gombon */
+        .channel-btn:focus-visible,
+        .icon-btn:focus-visible,
+        #epgCloseBtn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px var(--accent-color);
+        }
+        #epgCloseBtn:focus-visible { box-shadow: 0 0 0 3px #ffffff; }
+
+        .epg-modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 2000000000 !important; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .epg-modal-overlay.active { opacity: 1; pointer-events: auto; display: flex; justify-content: center; align-items: center; }
+        .epg-modal { width: 90%; max-width: 650px; background: #12161f; border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; box-sizing: border-box; max-height: 80vh; display: flex; flex-direction: column; }
+
+        .no-stream-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; color: transparent; background: #000000; z-index: 995; pointer-events: none; }
+
+        .unlock-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0f1115; z-index: 200001; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+        .unlock-btn { background: var(--accent-color); color: white; border: none; padding: 22px 50px; font-size: 24px; font-weight: bold; border-radius: 14px; cursor: pointer; }
+
+        :fullscreen .tv-container { width: 100vw; height: 100vh; }
+        :-webkit-full-screen .tv-container { width: 100vw; height: 100vh; }
+
+        /* Maszk a VK lejátszó betöltő pöttyei és felvillanó menüje elé */
+        .vk-mask { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 996; display: none; pointer-events: none; }
+
+        /* ===== Csatornaváltó lista (VISSZA gomb) ===== */
+        .channel-list {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 44%;
+            display: none;
+            flex-direction: column;
+            background: rgba(6, 9, 24, 0.94);
+            border-right: 2px solid rgba(255, 255, 255, 0.14);
+            z-index: 1500 !important;
+            box-sizing: border-box;
+            --cl-row-h: 84px;
+        }
+        .channel-list.open { display: flex; }
+        .channel-list-rows { flex: 1; position: relative; overflow-y: auto; scrollbar-width: none; padding: 6px 0; }
+        .channel-list-rows::-webkit-scrollbar { display: none; }
+        .cl-row {
+            display: flex;
+            align-items: center;
+            height: var(--cl-row-h);
+            padding: 0 2.5% 0 1%;
+            box-sizing: border-box;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #ffffff;
+        }
+        .cl-row.selected {
+            background: linear-gradient(180deg, rgba(110, 140, 255, 0.55), rgba(40, 60, 150, 0.7));
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        .cl-num { width: 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(var(--cl-row-h) * 0.5); font-weight: 600; line-height: 1; }
+        .cl-bar { width: 78%; height: max(4px, calc(var(--cl-row-h) * 0.07)); margin-top: 6%; background: rgba(255, 255, 255, 0.28); border-radius: 3px; overflow: hidden; }
+        .cl-bar i { display: block; height: 100%; width: 0; background: #19d3f3; }
+        .cl-text { flex: 1; min-width: 0; padding: 0 3%; }
+        .cl-name { font-size: calc(var(--cl-row-h) * 0.34); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cl-title { font-size: calc(var(--cl-row-h) * 0.25); color: #d3e4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .cl-logo { height: 72%; width: auto; border-radius: 6px; flex-shrink: 0; }
+        .cl-row.cl-action .cl-num { font-size: calc(var(--cl-row-h) * 0.42); }
+        .channel-list-hint { padding: 8px 4%; font-size: clamp(12px, 1.1vw, 18px); color: #9fb0cc; border-top: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="unlockOverlay" class="unlock-overlay">
+    <div style="font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; margin-bottom: 10px;">CINEMASTER TV</div>
+    <button class="unlock-btn" onclick="startTvWithAudio(event)">ÉLŐ ADÁS INDÍTÁSA 🔊</button>
+</div>
+
+<div class="page-wrapper" id="pageWrapper">
+
+    <div class="tv-container" id="mainTvContainer">
+        <div id="showNotifier" class="show-notifier-band">
+            <span id="notifierLiveText" class="notifier-live-text">MOST:</span>
+            <span id="notifierTitle" class="notifier-title">Műsor címe</span>
+        </div>
+
+        <div id="noStreamOverlay" class="no-stream-overlay"></div>
+        <div id="vkMask" class="vk-mask"></div>
+
+        <video id="tvEngine" autoplay></video>
+        <iframe id="archiveEngine" allowfullscreen style="display: none;"></iframe>
+
+        <img id="tvWatermark" class="tv-watermark" alt="Logo">
+        <img id="tvRating" class="tv-rating" alt="Rating">
+        <div id="huClock" class="hu-clock">--:--:--</div>
+        <div id="tvTicker" class="tv-ticker"><span id="tvTickerTrack" class="tv-ticker-track"></span></div>
+
+        <!-- Csatornaváltó lista (VISSZA gomb): a lejátszó bal oldalán, teljes képernyőben is látszik -->
+        <div id="channelList" class="channel-list" role="listbox" aria-label="Csatornaváltó">
+            <div id="channelListRows" class="channel-list-rows"></div>
+            <div class="channel-list-hint">▲▼ választás &nbsp;·&nbsp; OK: váltás &nbsp;·&nbsp; VISSZA: bezár</div>
+        </div>
+    </div>
+
+    <div class="info-bar" id="mainInfoBar">
+        <div class="info-top-row">
+            <div class="info-left">
+                <div class="badge-live">Élő adás</div>
+                <div style="display: flex; align-items: center;">
+                    <span class="show-title" id="lblShow">Betöltés...</span>
+                    <span class="time-info" id="lblTime">--:--</span>
+                </div>
+            </div>
+            <div class="controls-right">
+                <button class="exit-btn" onclick="exitApp()">EXIT</button>
+                <button class="icon-btn" onclick="toggleNativeFullscreen()" aria-label="Teljes Képernyő">
+                    <img src="https://cinemastergroup.github.io/online-tv/logo/teljes_kepernyo-button.jpg" alt="Teljes Képernyő">
+                </button>
+            </div>
+        </div>
+
+        <div class="channel-selector" id="channelButtonsContainer">
+            <button class="channel-btn active" onclick="switchChannel('cinemaster')" aria-label="CineMaster">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/cinemaster-button.jpg" alt="CineMaster">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('cinemaster2')" aria-label="CineMaster 2">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/cinemaster2-button.jpg" alt="CineMaster 2">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('cinemaster4k')" aria-label="CineMaster+4K">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/cinemaster+4k-button.jpg" alt="CineMaster+4K">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('retrotv')" aria-label="RetroTV">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/retrotv-button.jpg" alt="RetroTV">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('besthits')" aria-label="Best Hits TV">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/besthits-button.jpg" alt="Best Hits TV">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('vivatv')" aria-label="VIVA TV">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/vivatv-button.jpg" alt="VIVA TV">
+            </button>
+            <button class="icon-btn" onclick="toggleEpg(true)" aria-label="Műsorújság (EPG)">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/musorujsag-button.jpg" alt="Műsorújság (EPG)">
+            </button>
+        </div>
+    </div>
+
+    <div id="epgModalOverlay" class="epg-modal-overlay" onclick="toggleEpg(false)">
+        <div class="epg-modal" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3 id="epgModalTitle" style="margin:0; font-size:24px; color:white;">Műsorújság</h3>
+                <button id="epgCloseBtn" onclick="toggleEpg(false)" style="background: var(--accent-color); color:white; border:none; padding:10px 22px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:16px;">Bezárás ✕</button>
+            </div>
+            <div id="epgRowsContainer" style="overflow-y:auto; flex-grow:1;"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- VK hivatalos videólejátszó API: ezzel tudjuk a vkvideo-s iframe hangját bekapcsolni -->
+<script src="https://vk.com/js/api/videoplayer.js"></script>
+
+<script>
+const pageWrapper = document.getElementById('pageWrapper');
+const container = document.getElementById('mainTvContainer');
+const overlay = document.getElementById('noStreamOverlay');
+const watermark = document.getElementById('tvWatermark');
+const ratingImg = document.getElementById('tvRating');
+const lblShow = document.getElementById('lblShow');
+const lblTime = document.getElementById('lblTime');
+const epgModalOverlay = document.getElementById('epgModalOverlay');
+const epgRowsContainer = document.getElementById('epgRowsContainer');
+const epgModalTitle = document.getElementById('epgModalTitle');
+const epgCloseBtn = document.getElementById('epgCloseBtn');
+
+const showNotifier = document.getElementById('showNotifier');
+const notifierTitle = document.getElementById('notifierTitle');
+const notifierLiveText = document.getElementById('notifierLiveText');
+
+const CHANNEL_NOTIFIER_COLORS = {
+    cinemaster: '#cf0202',
+    cinemaster2: '#29ba30',
+    cinemaster4k: '#00bfff',
+    retrotv: '#f58d05',
+    besthits: '#07cee8',
+    vivatv: '#1f4eb4'
+};
+
+const vid = document.getElementById('tvEngine');
+const archiveIframe = document.getElementById('archiveEngine');
+
+const huClock = document.getElementById('huClock');
+
+let activeChannel = 'cinemaster';
+let lastRenderedUrl = '';
+let currentLogoConfig = null;
+let currentRatingConfig = null;
+let currentTrackRatio = "";
+let isEpgOpen = false;
+let userUnlocked = false;
+let isIframeLoaded = false;
+
+let forceBlackoutActive = false;
+let endTimerNext = null;     // a műsor végéhez igazított időzítő: a következő műsor indítása
+let endTimerBlackout = null; // az utolsó 2 mp elsötétítéséhez igazított időzítő (beágyazott videónál)
+let blackoutTimer = null;
+let overlayWanted = true;    // true: a fekete takarónak látszania kell (nincs élő adás / műsorvég / váltás)
+let currentTrackKey = '';    // az aktuális műsor egyedi kulcsa (kezdési idő + link)
+let lastVideoKey = '';       // az mp4 lejátszó aktuális műsorának egyedi kulcsa
+let engineRunning = false;   // ne fusson két motor-ciklus egyszerre
+let engineRerun = false;
+
+// ===================== FUTÓSZÖVEG (TICKER) =====================
+// Csatornánként a {csatorna}_ticker.json fájlból töltődik: { "ticker": [ { "text", "start", "end" } ] }
+const tickerBar = document.getElementById('tvTicker');
+const tickerTrack = document.getElementById('tvTickerTrack');
+
+// ---- ITT ÁLLÍTHATÓ A FUTÓSZÖVEG ----
+const TICKER_HEIGHT_PX = 50; // A sáv fix magassága pixelben (kb. a karika fele)
+const TICKER_BOTTOM_PERCENT = 5.5; // Távolság a képernyő aljától %-ban (ha nincs karika)
+const TICKER_GAP_FROM_RATING_PX = 450; // Hány pixel távolságra kezdődjön a karika jobb szélétől
+const TICKER_SPEED_PX_PER_SEC = 110; // Görgetés sebessége (nagyobb = gyorsabb)
+const TICKER_SEPARATOR = ' • '; // Több egyidejű szöveg közti elválasztó
+// ------------------------------------
+
+let tickerEntries = [];
+let currentTickerText = '';
+let lastRatingGeometry = null;
+
+// Ha van korhatár-karika, közvetlenül mellőle indul jobbra, és a középvonalához igazodik.
+// Ha nincs karika, alul teljes szélességben fut.
+function positionTicker() {
+    if (currentRatingConfig && ratingImg.style.display === 'block') {
+        const containerRect = container.getBoundingClientRect();
+        const ratingRect = ratingImg.getBoundingClientRect();
+
+        if (ratingRect.width > 0 && ratingRect.height > 0) {
+            const ratingCenterY = (ratingRect.top - containerRect.top) + (ratingRect.height / 2);
+            const barTopPx = ratingCenterY - (TICKER_HEIGHT_PX / 2);
+            const barLeftPx = (ratingRect.right - containerRect.left) + TICKER_GAP_FROM_RATING_PX;
+
+            tickerBar.style.top = barTopPx + 'px';
+            tickerBar.style.bottom = 'auto';
+            tickerBar.style.left = barLeftPx + 'px';
+            tickerBar.style.width = `calc(100% - ${barLeftPx}px)`;
+            tickerBar.style.height = TICKER_HEIGHT_PX + 'px';
+            tickerBar.style.lineHeight = TICKER_HEIGHT_PX + 'px';
+            tickerBar.style.fontSize = Math.round(TICKER_HEIGHT_PX * 0.56) + 'px';
+            return;
+        }
+    }
+
+    tickerBar.style.top = 'auto';
+    tickerBar.style.bottom = TICKER_BOTTOM_PERCENT + '%';
+    tickerBar.style.left = '0px';
+    tickerBar.style.width = '100%';
+    tickerBar.style.height = TICKER_HEIGHT_PX + 'px';
+    tickerBar.style.lineHeight = TICKER_HEIGHT_PX + 'px';
+    tickerBar.style.fontSize = Math.round(TICKER_HEIGHT_PX * 0.56) + 'px';
+}
+
+// A görgetés újraindítása úgy, hogy a sebesség állandó maradjon a szöveg hosszától függetlenül
+function restartTickerAnimation() {
+    if (!currentTickerText) return;
+    const distancePx = tickerTrack.scrollWidth;
+    const durationSec = Math.max(5, distancePx / TICKER_SPEED_PX_PER_SEC);
+    tickerTrack.style.animation = 'none';
+    void tickerTrack.offsetWidth;
+    tickerTrack.style.animation = `tickerScroll ${durationSec}s linear infinite`;
+}
+
+function applyTickerText(text) {
+    currentTickerText = text;
+    if (!text) {
+        tickerBar.style.display = 'none';
+        tickerTrack.textContent = '';
+        tickerTrack.style.animation = 'none';
+        return;
+    }
+    tickerTrack.textContent = text;
+    tickerBar.style.display = 'block';
+    positionTicker();
+    restartTickerAnimation();
+}
+
+// Másodpercenként: melyik bejegyzés aktív most (kezdő <= most < vég)
+function evaluateTicker() {
+    const now = new Date();
+    const activeTexts = tickerEntries
+        .filter(e => e && e.text && e.start && e.end &&
+                     now >= parseLocalISO(e.start) && now < parseLocalISO(e.end))
+        .map(e => String(e.text).trim());
+    const text = activeTexts.join(TICKER_SEPARATOR);
+    if (text !== currentTickerText) { applyTickerText(text); }
+}
+
+async function loadTickerConfig() {
+    const channelAtRequest = activeChannel;
+    try {
+        const response = await fetch(`${channelAtRequest}_ticker.json?t=${new Date().getTime()}`);
+        if (channelAtRequest !== activeChannel) return;
+        if (response.ok) {
+            const data = await response.json();
+            tickerEntries = (data && Array.isArray(data.ticker)) ? data.ticker : [];
+        } else { tickerEntries = []; }
+    } catch (e) {
+        if (channelAtRequest !== activeChannel) return;
+        tickerEntries = [];
+    }
+    evaluateTicker();
+}
+
+async function initTicker() {
+    try {
+        const r = await fetch(`korhatar_12.json?t=${new Date().getTime()}`);
+        if (r.ok) {
+            const c = await r.json();
+            if (c.logo && !lastRatingGeometry) { lastRatingGeometry = c.logo; }
+        }
+    } catch (e) {}
+    positionTicker();
+    loadTickerConfig();
+}
+
+window.addEventListener('resize', () => setTimeout(() => { positionTicker(); restartTickerAnimation(); }, 120));
+document.addEventListener('fullscreenchange', () => setTimeout(() => { positionTicker(); restartTickerAnimation(); }, 200));
+// ===============================================================
+
+function startTvWithAudio(e) {
+    e.stopPropagation();
+    userUnlocked = true;
+    document.getElementById('unlockOverlay').style.display = 'none';
+    vid.muted = false;
+    vid.volume = 1.0;
+
+    vid.play().catch(() => {});
+
+    runTvEngine();
+    const activeBtn = document.querySelector('#channelButtonsContainer .channel-btn.active');
+    if (activeBtn) activeBtn.focus();
+}
+
+vid.onended = function() {
+    lastRenderedUrl = '';
+    isIframeLoaded = false;
+    triggerBlackoutIncert();
+    runTvEngine();
+};
+
+function parseLocalISO(isoStr) {
+    let clean = isoStr.replace('Z', '').split('+')[0];
+    let parts = clean.split(/[-T:]/);
+    return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parseInt(parts[3]), parseInt(parts[4]), parseInt(parts[5]) || 0);
+}
+
+function updateFontSizes() {
+    const baseWidth = container.clientWidth;
+    const computedFontSize = Math.max(18, baseWidth * 0.0165);
+    const textEls = document.querySelectorAll('.notifier-live-text, .notifier-title');
+    textEls.forEach(el => { if(el) el.style.fontSize = computedFontSize + 'px'; });
+
+    const clockFontSize = Math.max(14, baseWidth * 0.015);
+    huClock.style.fontSize = clockFontSize + 'px';
+}
+
+function toggleEpg(show) {
+    isEpgOpen = show;
+    if (show) {
+        epgModalTitle.innerText = "Műsorújság";
+        epgModalOverlay.classList.add('active');
+        setTimeout(() => { epgCloseBtn.focus(); }, 0);
+    } else {
+        epgModalOverlay.classList.remove('active');
+    }
+}
+
+function toggleNativeFullscreen() {
+    if (!document.fullscreenElement) {
+        container.requestFullscreen().then(() => setTimeout(updateLayersScale, 100)).catch(err => console.log(err));
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+function exitApp() {
+    location.reload();
+}
+
+document.addEventListener('fullscreenchange', () => {
+    setTimeout(() => { updateLayersScale(); updateFontSizes(); }, 100);
+});
+
+function getNavigableButtons() {
+    return Array.from(document.querySelectorAll('#channelButtonsContainer button'));
+}
+
+function focusAdjacentButton(direction) {
+    const buttons = getNavigableButtons();
+    if (buttons.length === 0) return;
+    const currentIndex = buttons.indexOf(document.activeElement);
+    let nextIndex;
+    if (currentIndex === -1) {
+        const activeBtn = document.querySelector('#channelButtonsContainer .channel-btn.active');
+        nextIndex = activeBtn ? buttons.indexOf(activeBtn) : 0;
+    } else {
+        nextIndex = currentIndex + direction;
+    }
+    if (nextIndex < 0) nextIndex = 0;
+    if (nextIndex >= buttons.length) nextIndex = buttons.length - 1;
+    buttons[nextIndex].focus();
+}
+
+// ===================== CSATORNAVÁLTÓ LISTA (VISSZA GOMB) =====================
+// A VISSZA gomb megnyitja a bal oldali csatornalistát (a csatornák a lenti gombsorból olvasódnak ki).
+// Nyíl fel/le: választás, OK: átváltás, VISSZA: bezárás. Az EPG nyitva van → a VISSZA előbb azt zárja be.
+const CHANNEL_LIST_AUTOHIDE_MS = 10000; // ennyi mozdulatlanság után bezáródik (0 = nem záródik be magától)
+const CHANNEL_LIST_BACK_TRAP = true;    // true: a böngésző "Vissza" lépése is ezt a listát nyitja (TV-s böngészőkhöz; ha zavar, állítsd false-ra)
+
+const channelListEl = document.getElementById('channelList');
+const channelListRows = document.getElementById('channelListRows');
+let isChannelListOpen = false;
+let channelListItems = [];      // { id, name, logo } vagy { action: 'fullscreen' }
+let channelListIndex = 0;
+let channelListSchedules = {};  // csatornaazonosító -> kezdés szerint rendezett műsorlista
+let channelListLastFetch = 0;
+let channelListHideTimer = null;
+let channelListRefreshTimer = null;
+let lastBackPressAt = 0;
+
+function readChannelsFromButtons() {
+    return Array.from(document.querySelectorAll('#channelButtonsContainer .channel-btn')).map(btn => {
+        const m = (btn.getAttribute('onclick') || '').match(/switchChannel\('([^']+)'\)/);
+        const img = btn.querySelector('img');
+        return m ? { id: m[1], name: btn.getAttribute('aria-label') || m[1], logo: img ? img.src : '' } : null;
+    }).filter(Boolean);
+}
+
+function ymdLocal(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Tegnapi + mai műsorfájl minden csatornához (a tegnapi fájl éjfél utáni tételei miatt)
+async function loadChannelListSchedules(channels) {
+    const now = new Date();
+    const dates = [new Date(now.getTime() - 24 * 60 * 60 * 1000), now].map(ymdLocal);
+    await Promise.all(channels.map(async ch => {
+        const parts = await Promise.all(dates.map(async ds => {
+            try {
+                const r = await fetch(`${ch.id}_schedule_${ds}.json?t=${new Date().getTime()}`);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d && Array.isArray(d.schedule)) return d.schedule;
+                }
+            } catch (e) {}
+            return [];
+        }));
+        channelListSchedules[ch.id] = [].concat(...parts)
+            .filter(t => t && t.start && t.duration)
+            .sort((a, b) => parseLocalISO(a.start) - parseLocalISO(b.start));
+    }));
+    channelListLastFetch = Date.now();
+}
+
+function isPromoTitle(title) { return String(title).toLowerCase().includes('ajánló'); }
+
+// Az éppen futó tétel + folyamat; ajánlónál a következő igazi műsor címét mutatjuk
+function getChannelNowInfo(chId) {
+    const list = channelListSchedules[chId] || [];
+    const now = new Date();
+    for (let i = 0; i < list.length; i++) {
+        const s = parseLocalISO(list[i].start);
+        const e = new Date(s.getTime() + list[i].duration * 1000);
+        if (now >= s && now < e) {
+            let label = list[i].title;
+            if (isPromoTitle(label)) {
+                const next = list.slice(i + 1).find(t => !isPromoTitle(t.title));
+                label = next ? 'Következik: ' + next.title : 'Ajánló';
+            }
+            return { label: label, progress: Math.min(1, Math.max(0, (now - s) / (e - s))) };
+        }
+    }
+    return null;
+}
+
+function fullscreenRowLabel() {
+    return document.fullscreenElement ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő';
+}
+
+function buildChannelListRows() {
+    channelListRows.innerHTML = '';
+    channelListItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cl-row' + (item.action ? ' cl-action' : '');
+        row.setAttribute('role', 'option');
+
+        const num = document.createElement('div');
+        num.className = 'cl-num';
+        const numText = document.createElement('span');
+        numText.textContent = item.action ? '⛶' : String(idx + 1);
+        num.appendChild(numText);
+        if (!item.action) {
+            const bar = document.createElement('div');
+            bar.className = 'cl-bar';
+            bar.appendChild(document.createElement('i'));
+            num.appendChild(bar);
+        }
+
+        const text = document.createElement('div');
+        text.className = 'cl-text';
+        const name = document.createElement('div');
+        name.className = 'cl-name';
+        const title = document.createElement('div');
+        title.className = 'cl-title';
+        if (item.action) { name.textContent = fullscreenRowLabel(); }
+        else { name.textContent = item.name; title.textContent = 'Betöltés...'; }
+        text.appendChild(name);
+        text.appendChild(title);
+
+        row.appendChild(num);
+        row.appendChild(text);
+        if (item.logo) {
+            const img = document.createElement('img');
+            img.className = 'cl-logo';
+            img.src = item.logo;
+            img.alt = '';
+            row.appendChild(img);
+        }
+
+        row.addEventListener('mousemove', () => {
+            resetChannelListAutoHide();
+            if (channelListIndex !== idx) setChannelListIndex(idx, false);
+        });
+        row.addEventListener('click', (e) => { e.stopPropagation(); activateChannelListItem(idx); });
+        channelListRows.appendChild(row);
+    });
+    setChannelListIndex(channelListIndex, true);
+}
+
+function setChannelListIndex(i, scroll) {
+    channelListIndex = i;
+    Array.from(channelListRows.children).forEach((row, idx) => row.classList.toggle('selected', idx === i));
+    if (scroll) {
+        const row = channelListRows.children[i];
+        if (row) {
+            const top = row.offsetTop;
+            const bottom = top + row.offsetHeight;
+            if (top < channelListRows.scrollTop) { channelListRows.scrollTop = top; }
+            else if (bottom > channelListRows.scrollTop + channelListRows.clientHeight) {
+                channelListRows.scrollTop = bottom - channelListRows.clientHeight;
+            }
+        }
+    }
+}
+
+function refreshChannelListInfo() {
+    channelListItems.forEach((item, idx) => {
+        const row = channelListRows.children[idx];
+        if (!row) return;
+        if (item.action) {
+            row.querySelector('.cl-name').textContent = fullscreenRowLabel();
+            return;
+        }
+        const info = getChannelNowInfo(item.id);
+        row.querySelector('.cl-title').textContent = info ? info.label : 'Nincs adás';
+        row.querySelector('.cl-bar i').style.width = info ? Math.round(info.progress * 100) + '%' : '0%';
+    });
+}
+
+function sizeChannelList() {
+    const h = container.clientHeight || 600;
+    const rowH = Math.max(54, Math.min(110, Math.floor(h / (channelListItems.length + 1.6))));
+    channelListEl.style.setProperty('--cl-row-h', rowH + 'px');
+}
+
+function resetChannelListAutoHide() {
+    clearTimeout(channelListHideTimer);
+    if (CHANNEL_LIST_AUTOHIDE_MS > 0) { channelListHideTimer = setTimeout(closeChannelList, CHANNEL_LIST_AUTOHIDE_MS); }
+}
+
+async function openChannelList() {
+    if (!userUnlocked || isChannelListOpen) return;
+    const channels = readChannelsFromButtons();
+    channelListItems = channels.slice();
+    channelListItems.push({ action: 'fullscreen' });
+    channelListIndex = Math.max(0, channels.findIndex(c => c.id === activeChannel));
+    isChannelListOpen = true;
+    channelListEl.classList.add('open');
+    sizeChannelList();
+    buildChannelListRows();
+    resetChannelListAutoHide();
+
+    clearInterval(channelListRefreshTimer);
+    channelListRefreshTimer = setInterval(() => {
+        if (!isChannelListOpen) return;
+        if (Date.now() - channelListLastFetch > 60000) {
+            loadChannelListSchedules(channels).then(() => { if (isChannelListOpen) refreshChannelListInfo(); });
+        } else { refreshChannelListInfo(); }
+    }, 5000);
+
+    await loadChannelListSchedules(channels);
+    if (isChannelListOpen) refreshChannelListInfo();
+}
+
+function closeChannelList() {
+    isChannelListOpen = false;
+    channelListEl.classList.remove('open');
+    clearTimeout(channelListHideTimer);
+    clearInterval(channelListRefreshTimer);
+}
+
+function activateChannelListItem(idx) {
+    const item = channelListItems[idx];
+    if (!item) return;
+    closeChannelList();
+    if (item.action === 'fullscreen') { toggleNativeFullscreen(); return; }
+    switchChannel(item.id); // az aktív csatornára is: újraindítja (ugyanaz, mint az ikonjára kattintani)
+}
+
+function moveChannelListSelection(step) {
+    const n = channelListItems.length;
+    if (n === 0) return;
+    setChannelListIndex((channelListIndex + step + n) % n, true);
+}
+
+// A nyitott lista billentyűkezelése: true, ha lekezelte az eseményt
+function handleChannelListKey(e) {
+    resetChannelListAutoHide();
+    if (e.key === 'ArrowDown' || e.keyCode === 40) { e.preventDefault(); moveChannelListSelection(1); return true; }
+    if (e.key === 'ArrowUp' || e.keyCode === 38) { e.preventDefault(); moveChannelListSelection(-1); return true; }
+    if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) { e.preventDefault(); activateChannelListItem(channelListIndex); return true; }
+    if (e.key === 'ArrowLeft' || e.keyCode === 37 || e.key === 'ArrowRight' || e.keyCode === 39) { e.preventDefault(); return true; }
+    return false;
+}
+
+// VISSZA gomb: lista zárása / EPG zárása / lista nyitása. A rövid tiltás megakadályozza, hogy
+// egyetlen gombnyomásra a billentyű- és az előzmény-esemény együtt kétszer fusson le.
+function handleBackPress() {
+    const t = Date.now();
+    if (t - lastBackPressAt < 350) return;
+    lastBackPressAt = t;
+    if (isChannelListOpen) { closeChannelList(); return; }
+    if (isEpgOpen) { toggleEpg(false); return; }
+    openChannelList();
+}
+
+document.addEventListener('click', (e) => {
+    if (isChannelListOpen && !channelListEl.contains(e.target)) { closeChannelList(); }
+});
+window.addEventListener('resize', () => { if (isChannelListOpen) sizeChannelList(); });
+document.addEventListener('fullscreenchange', () => {
+    setTimeout(() => { if (isChannelListOpen) { sizeChannelList(); refreshChannelListInfo(); } }, 150);
+});
+
+// Sok TV-s böngésző a VISSZA gombot nem billentyűként, hanem "vissza lépésként" kezeli: ezt is elkapjuk
+window.addEventListener('DOMContentLoaded', () => {
+    if (!CHANNEL_LIST_BACK_TRAP) return;
+    try { history.pushState({ channelListTrap: true }, ''); } catch (e) {}
+    window.addEventListener('popstate', () => {
+        try { history.pushState({ channelListTrap: true }, ''); } catch (e) {}
+        handleBackPress();
+    });
+});
+// ===============================================================================
+
+window.addEventListener('keydown', function(e) {
+    const isBackKey = (e.keyCode === 27 || e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 8 ||
+                       e.key === 'GoBack' || e.key === 'BrowserBack');
+    if (isBackKey) {
+        // VISSZA: csatornaváltó lista nyitása/zárása (az EPG-t előbb bezárja)
+        e.preventDefault();
+        handleBackPress();
+        return;
+    }
+
+    // nyitott csatornalistánál a nyilak és az OK a listát vezérlik
+    if (isChannelListOpen && handleChannelListKey(e)) return;
+
+    if (isEpgOpen) return;
+
+    if (e.key === 'ArrowRight' || e.keyCode === 39) {
+        e.preventDefault();
+        focusAdjacentButton(1);
+    } else if (e.key === 'ArrowLeft' || e.keyCode === 37) {
+        e.preventDefault();
+        focusAdjacentButton(-1);
+    }
+});
+
+function updateLayersScale() {
+    if (currentLogoConfig && currentLogoConfig.url) {
+        const finalSizePx = container.clientWidth * (currentLogoConfig.size / 440);
+        watermark.style.width = finalSizePx + 'px';
+        watermark.style.top = currentLogoConfig.topPercent + '%';
+        let logoLeftPercent = currentLogoConfig.leftPercent;
+        if (currentTrackRatio === '4:3') {
+            if (activeChannel === 'retrotv') {
+                logoLeftPercent = 10.9904013961605584;
+            } else if (activeChannel === 'cinemaster' || activeChannel === 'cinemaster2') {
+                logoLeftPercent = 73.94991273996509;
+            }
+        }
+        watermark.style.left = logoLeftPercent + '%';
+    }
+    if (currentRatingConfig && currentRatingConfig.url) {
+        const finalSizePx = container.clientWidth * (currentRatingConfig.size / 440);
+        ratingImg.style.width = finalSizePx + 'px';
+        ratingImg.style.top = currentRatingConfig.topPercent + '%';
+        let ratingLeftPercent = currentRatingConfig.leftPercent;
+        if (currentTrackRatio === '4:3') {
+            ratingLeftPercent = 12.84991273996509;
+        }
+        ratingImg.style.left = ratingLeftPercent + '%';
+    }
+    positionHuClock();
+    positionTicker();
+}
+
+function positionHuClock() {
+    if (activeChannel !== 'besthits') {
+        huClock.style.display = 'none';
+        return;
+    }
+
+    huClock.style.display = 'block';
+
+    const extraOffsetTopPx = -40;
+    const extraOffsetLeftPx = 75;
+
+    if (currentLogoConfig && currentLogoConfig.url && watermark.style.display === 'block') {
+        const containerRect = container.getBoundingClientRect();
+        const watermarkRect = watermark.getBoundingClientRect();
+        const gapPx = Math.max(6, container.clientWidth * 0.008);
+
+        const topPx = (watermarkRect.bottom - containerRect.top) + gapPx + extraOffsetTopPx;
+        const leftPx = (watermarkRect.left - containerRect.left) + extraOffsetLeftPx;
+
+        huClock.style.top = topPx + 'px';
+        huClock.style.left = leftPx + 'px';
+    } else {
+        huClock.style.top = '4%';
+        huClock.style.left = '3%';
+    }
+}
+
+function updateHuClockText() {
+    if (activeChannel !== 'besthits') return;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('hu-HU', {
+        timeZone: 'Europe/Budapest',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    });
+    huClock.innerText = timeStr;
+}
+
+window.addEventListener('resize', () => setTimeout(() => { updateLayersScale(); updateFontSizes(); }, 50));
+
+function triggerBlackoutIncert() {
+    forceBlackoutActive = true;
+    overlay.style.display = 'flex';
+    clearTimeout(blackoutTimer);
+    blackoutTimer = setTimeout(() => {
+        forceBlackoutActive = false;
+        // Ha közben már élő műsor megy, nem várjuk meg a következő 5 mp-es ciklust: azonnal levesszük a takarót
+        if (!overlayWanted) { overlay.style.display = 'none'; }
+    }, 2500);
+}
+
+// ===================== VK MASZK =====================
+const vkMask = document.getElementById('vkMask');
+const VK_MASK_AFTER_START_MS = 3000; // indulás után ennyivel tűnik el a maszk
+const VK_MASK_MAX_MS = 12000;        // legkésőbb ennyi idő után mindenképp eltűnik
+let vkMaskRevealTimer = null;
+let vkMaskMaxTimer = null;
+
+function hideVkMask() {
+    clearTimeout(vkMaskRevealTimer);
+    clearTimeout(vkMaskMaxTimer);
+    vkMask.style.display = 'none';
+}
+
+function showVkMask() {
+    hideVkMask();
+    vkMask.style.display = 'block';
+    vkMaskMaxTimer = setTimeout(hideVkMask, VK_MASK_MAX_MS);
+}
+// ====================================================
+
+function forceVkUnmute(frame) {
+    if (typeof VK === 'undefined' || !VK.VideoPlayer) return;
+    try {
+        const player = VK.VideoPlayer(frame);
+        const unmute = () => {
+            try { player.unmute(); } catch (e) {}
+            try { player.setVolume(1); } catch (e) {}
+        };
+        let playing = false;
+        let revealScheduled = false;
+        const reveal = () => {
+            if (revealScheduled || !frame.isConnected) return;
+            revealScheduled = true;
+            vkMaskRevealTimer = setTimeout(hideVkMask, VK_MASK_AFTER_START_MS);
+        };
+        const markPlaying = () => { playing = true; unmute(); reveal(); };
+        try { player.on('inited', unmute); } catch (e) {}
+        try { player.on('started', markPlaying); } catch (e) {}
+        try { player.on('resumed', markPlaying); } catch (e) {}
+        try { player.on('timeupdate', () => { playing = true; reveal(); }); } catch (e) {}
+        [500, 1500, 3000].forEach(ms => setTimeout(unmute, ms));
+
+        // Ha a böngésző/lejátszó nem engedte az automatikus indítást (a poszter marad), kézzel indítjuk:
+        // 2 mp után hanggal, 4,5 mp után némítva (a némított indítás mindig engedélyezett), majd újra próbáljuk a hangot.
+        const kick = (muted) => {
+            if (playing || !frame.isConnected) return;
+            try { if (muted) { player.mute(); } player.play(); } catch (e) {}
+        };
+        setTimeout(() => kick(false), 2000);
+        setTimeout(() => kick(true), 4500);
+        [7000, 10000].forEach(ms => setTimeout(() => { if (playing) unmute(); }, ms));
+    } catch (e) { console.log('VK unmute hiba', e); }
+}
+
+function switchChannel(channelId) {
+    activeChannel = channelId;
+    lastRenderedUrl = '';
+    isIframeLoaded = false;
+    overlayWanted = true;
+    lastVideoKey = '';
+    currentTrackKey = '';
+    clearTimeout(endTimerNext);
+    clearTimeout(endTimerBlackout);
+    triggerBlackoutIncert();
+    hideVkMask();
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load();
+    vid.style.display = 'none';
+
+    let embedFrame = document.getElementById('embedFrame');
+    if (embedFrame) { embedFrame.src = ''; embedFrame.style.display = 'none'; }
+    archiveIframe.src = '';
+    archiveIframe.style.display = 'none';
+
+    document.querySelectorAll('.channel-btn').forEach(btn => btn.classList.remove('active'));
+    const clickedBtn = Array.from(document.querySelectorAll('.channel-btn')).find(btn => btn.getAttribute('onclick').includes(channelId));
+    if(clickedBtn) clickedBtn.classList.add('active');
+
+    updateNotifierColor();
+    positionHuClock();
+    updateHuClockText();
+
+    tickerEntries = [];
+    applyTickerText('');
+    loadTickerConfig();
+
+    runTvEngine();
+}
+
+function updateNotifierColor() {
+    const channelColor = CHANNEL_NOTIFIER_COLORS[activeChannel] || '#ff1744';
+    notifierLiveText.style.color = channelColor;
+    showNotifier.style.borderBottomColor = channelColor;
+}
+
+// A motor-ciklusok nem futhatnak egymás hegyén-hátán: ha éppen fut egy, a kérés összevonva
+// egyetlen újrafuttatásként várakozik (így nem keletkeznek "elavult" ciklusok, amik felülírják az újat).
+async function runTvEngine() {
+    if (engineRunning) { engineRerun = true; return; }
+    engineRunning = true;
+    try { await runTvEngineOnce(); }
+    finally {
+        engineRunning = false;
+        if (engineRerun) { engineRerun = false; runTvEngine(); }
+    }
+}
+
+async function runTvEngineOnce() {
+    if (!userUnlocked) return;
+    const channelAtStart = activeChannel;
+
+    try {
+        try {
+            const logoResponse = await fetch(`${channelAtStart}_logo.json?t=${new Date().getTime()}`);
+            if (channelAtStart !== activeChannel) return; // közben csatornát váltottak
+            if (logoResponse.ok) {
+                const logoConfig = await logoResponse.json();
+                if (logoConfig.logo && logoConfig.logo.url) {
+                    currentLogoConfig = logoConfig.logo;
+                    watermark.src = logoConfig.logo.url;
+                    watermark.style.display = 'block';
+                }
+            } else { watermark.style.display = 'none'; currentLogoConfig = null; }
+        } catch (e) { watermark.style.display = 'none'; currentLogoConfig = null; }
+
+        let kombináltMűsor = [];
+        const baseDate = new Date(new Date().getTime() - 24 * 60 * 60 * 1000);
+        const formázDátum = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        // A 7 napi műsorfájl lekérése párhuzamosan (nem egymás után), így egy ciklus csak 1 hálózati körbe kerül
+        const scheduleParts = await Promise.all(Array.from({ length: 7 }, async (_, i) => {
+            const dátumStr = formázDátum(new Date(baseDate.getTime() + i * 24 * 60 * 60 * 1000));
+            try {
+                const response = await fetch(`${channelAtStart}_schedule_${dátumStr}.json?t=${new Date().getTime()}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.schedule && Array.isArray(data.schedule)) { return data.schedule; }
+                }
+            } catch (innerError) { console.log("Schedule hiba"); }
+            return [];
+        }));
+        if (channelAtStart !== activeChannel) return; // közben csatornát váltottak: ennek a ciklusnak az eredménye már nem érvényes
+        kombináltMűsor = [].concat(...scheduleParts);
+
+        const now = new Date();
+        let currentTrack = null;
+        epgRowsContainer.innerHTML = '';
+
+        kombináltMűsor.forEach(track => {
+            const trackStart = parseLocalISO(track.start);
+            const trackEnd = new Date(trackStart.getTime() + track.duration * 1000);
+            if (trackEnd >= now) {
+                const napInfo = trackStart.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric', weekday: 'short' });
+                const óraPerc = `${String(trackStart.getHours()).padStart(2, '0')}:${String(trackStart.getMinutes()).padStart(2, '0')}`;
+                epgRowsContainer.innerHTML += `
+                    <div style="display:flex; align-items:center; padding:12px; border-bottom:1px solid #1f2633; font-size:18px;">
+                        <div style="color:#ffb300; min-width:140px; font-weight:bold; font-size:15px;">${napInfo} ${óraPerc}</div>
+                        <div style="color:white; font-weight:bold;">${track.title}</div>
+                    </div>`;
+            }
+            if (now >= trackStart && now < trackEnd) { currentTrack = track; }
+        });
+
+        if (currentTrack) {
+            overlayWanted = false;
+            if (!forceBlackoutActive) { overlay.style.display = 'none'; }
+            lblShow.innerText = currentTrack.title;
+            currentTrackRatio = currentTrack.ratio || "";
+
+            const trackStart = parseLocalISO(currentTrack.start);
+            const trackEnd = new Date(trackStart.getTime() + currentTrack.duration * 1000);
+            // Egyedi kulcs: kezdési idő + link. Így két egymás utáni, azonos linkű műsor is újra betöltődik.
+            const trackKey = currentTrack.start + '|' + currentTrack.url;
+            const startHours = String(trackStart.getHours()).padStart(2, '0');
+            const startMinutes = String(trackStart.getMinutes()).padStart(2, '0');
+            const endHours = String(trackEnd.getHours()).padStart(2, '0');
+            const endMinutes = String(trackEnd.getMinutes()).padStart(2, '0');
+            lblTime.innerText = `${startHours}:${startMinutes} - ${endHours}:${endMinutes}`;
+
+            let secondsInTrack = Math.floor((now.getTime() - trackStart.getTime()) / 1000);
+            if (isNaN(secondsInTrack) || secondsInTrack < 0) { secondsInTrack = 0; }
+
+            if (currentTrack.rating && currentTrack.rating !== "") {
+                try {
+                    const ratingResponse = await fetch(`korhatar_${currentTrack.rating}.json?t=${new Date().getTime()}`);
+                    if (ratingResponse.ok) {
+                        const rConfig = await ratingResponse.json();
+                        if (rConfig.logo && rConfig.logo.url) {
+                            currentRatingConfig = rConfig.logo;
+                            lastRatingGeometry = rConfig.logo;
+                            ratingImg.onload = () => { updateLayersScale(); positionTicker(); };
+                            ratingImg.src = rConfig.logo.url;
+                            ratingImg.style.display = 'block';
+                        }
+                    } else { ratingImg.style.display = 'none'; currentRatingConfig = null; }
+                } catch (e) { ratingImg.style.display = 'none'; currentRatingConfig = null; }
+            } else { ratingImg.style.display = 'none'; currentRatingConfig = null; }
+
+            updateLayersScale();
+            updateFontSizes();
+
+            if (channelAtStart !== activeChannel) return; // közben csatornát váltottak
+            if (!currentTrack.title.toLowerCase().includes('ajánló')) {
+                if (secondsInTrack >= 10 && secondsInTrack <= 25) {
+                    notifierTitle.innerText = currentTrack.title;
+                    showNotifier.classList.add('active');
+                } else { showNotifier.classList.remove('active'); }
+            } else { showNotifier.classList.remove('active'); }
+
+            const isEmbed = (currentTrack.url.includes('archive.org') && !currentTrack.url.toLowerCase().endsWith('.mp4')) ||
+                            currentTrack.url.includes('ok.ru') ||
+                            currentTrack.url.includes('vkvideo.ru') ||
+                            currentTrack.url.includes('video_ext.php') ||
+                            currentTrack.url.includes('vk.com');
+
+            // --- Pontos időzítők a műsor végéhez igazítva (az 5 mp-es ciklustól függetlenül) ---
+            clearTimeout(endTimerNext);
+            clearTimeout(endTimerBlackout);
+            currentTrackKey = trackKey;
+            const msToEnd = trackEnd.getTime() - Date.now();
+            if (msToEnd > 0) {
+                // a következő műsor a váltás után ~0,15 mp-cel indul
+                endTimerNext = setTimeout(runTvEngine, msToEnd + 150);
+                // beágyazott videónál az utolsó 2 mp elsötétítése közvetlenül fut, hálózati lekérés nélkül
+                if (isEmbed && msToEnd > 2000) {
+                    endTimerBlackout = setTimeout(() => {
+                        if (activeChannel !== channelAtStart || currentTrackKey !== trackKey) return;
+                        const f = document.getElementById('embedFrame');
+                        if (f) { f.style.display = 'none'; }
+                        overlayWanted = true;
+                        overlay.style.display = 'flex';
+                        lastRenderedUrl = ''; isIframeLoaded = false;
+                    }, msToEnd - 2000);
+                }
+            }
+
+            if (isEmbed) {
+                vid.pause(); vid.style.display = 'none';
+                let embedFrame = document.getElementById('embedFrame');
+
+                // A videó utolsó 2 másodpercében eltakarjuk az iframe-et (újrajátszás képernyő elrejtése).
+                // Friss órával számolunk, mert a ciklus közben telhetett az idő.
+                if (Math.floor((Date.now() - trackStart.getTime()) / 1000) >= (currentTrack.duration - 2)) {
+                    overlayWanted = true;
+                    if (embedFrame) { embedFrame.style.display = 'none'; }
+                    overlay.style.display = 'flex'; overlay.innerText = "";
+                    lastRenderedUrl = ''; isIframeLoaded = false;
+                    return;
+                }
+
+                if (!isIframeLoaded || !embedFrame || lastRenderedUrl !== trackKey) {
+                    isIframeLoaded = true; lastRenderedUrl = trackKey;
+                    triggerBlackoutIncert();
+                    if (embedFrame) { embedFrame.remove(); }
+
+                    let targetUrl = currentTrack.url;
+                    let finalSrc = "";
+
+                    if (targetUrl.includes('vkvideo.ru') || targetUrl.includes('vk.com') || targetUrl.includes('video_ext.php')) {
+                        targetUrl = targetUrl.replace(/\/\/(www\.|m\.)?vk\.(com|ru)\//, '//vkvideo.ru/');
+                        const vkMatch = targetUrl.match(/video(-?\d+)_(\d+)/);
+                        if (vkMatch && !targetUrl.includes('video_ext.php')) {
+                            targetUrl = `https://vkvideo.ru/video_ext.php?oid=${vkMatch[1]}&id=${vkMatch[2]}&hd=2`;
+                        }
+                        const separator = targetUrl.includes('?') ? '&' : '?';
+                        finalSrc = `${targetUrl}${separator}autoplay=1&js_api=1&t=${secondsInTrack}`;
+                    } else {
+                        if (targetUrl.includes('?')) { targetUrl = targetUrl.split('?')[0]; }
+                        if (targetUrl.includes('ok.ru/video/')) { targetUrl = targetUrl.replace('ok.ru/video/', 'ok.ru/videoembed/'); }
+                        finalSrc = secondsInTrack < 5 ? `${targetUrl}?autoplay=1` : `${targetUrl}?autoplay=1&fromTime=${secondsInTrack}`;
+                    }
+
+                    embedFrame = document.createElement('iframe');
+                    embedFrame.id = 'embedFrame';
+                    embedFrame.style.position = 'absolute';
+                    embedFrame.style.top = '0'; embedFrame.style.left = '0'; embedFrame.style.width = '100%'; embedFrame.style.height = '100%';
+                    embedFrame.style.border = 'none'; embedFrame.style.zIndex = '2';
+                    embedFrame.allow = "autoplay; encrypted-media; fullscreen";
+                    embedFrame.src = finalSrc;
+                    container.appendChild(embedFrame);
+                    embedFrame.style.display = 'block';
+
+                    if (finalSrc.includes('vkvideo.ru') || finalSrc.includes('vk.com')) {
+                        showVkMask();
+                        forceVkUnmute(embedFrame);
+                    } else {
+                        hideVkMask();
+                    }
+                } else {
+                    if (embedFrame) { embedFrame.style.display = 'block'; }
+                }
+            } else {
+                lastRenderedUrl = ''; isIframeLoaded = false;
+                let embedFrame = document.getElementById('embedFrame');
+                if (embedFrame) embedFrame.remove();
+                hideVkMask();
+                vid.style.display = 'block';
+
+                if (vid.src !== currentTrack.url || lastVideoKey !== trackKey) {
+                    lastVideoKey = trackKey;
+                    vid.src = currentTrack.url; vid.load(); vid.currentTime = secondsInTrack;
+                    triggerBlackoutIncert();
+                    vid.muted = false; vid.volume = 1.0;
+                    vid.play().catch(() => {
+                        vid.muted = true;
+                        vid.play().then(() => { setTimeout(() => { vid.muted = false; vid.volume = 1.0; }, 200); });
+                    });
+                } else {
+                    if (Math.abs(vid.currentTime - secondsInTrack) > 5) { vid.currentTime = secondsInTrack; }
+                    if (vid.paused) { vid.play().catch(e => {}); }
+                    vid.muted = false; vid.volume = 1.0;
+                }
+            }
+        } else {
+            lastRenderedUrl = ''; isIframeLoaded = false;
+            currentTrackRatio = "";
+            showNotifier.classList.remove('active');
+            ratingImg.style.display = 'none'; currentRatingConfig = null;
+            vid.pause(); vid.style.display = 'none';
+            let embedFrame = document.getElementById('embedFrame');
+            if (embedFrame) embedFrame.remove();
+            archiveIframe.src = ''; archiveIframe.style.display = 'none';
+            overlayWanted = true; currentTrackKey = '';
+            lblShow.innerText = "Betöltés..."; lblTime.innerText = "--:--";
+            overlay.style.display = 'flex'; overlay.innerText = "";
+        }
+    } catch (error) {
+        overlayWanted = true;
+        showNotifier.classList.remove('active');
+        ratingImg.style.display = 'none'; currentRatingConfig = null;
+        vid.pause(); vid.style.display = 'none';
+        let embedFrame = document.getElementById('embedFrame');
+        if (embedFrame) embedFrame.remove();
+        overlay.style.display = 'flex'; overlay.innerText = "";
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    updateNotifierColor();
+    runTvEngine();
+    setInterval(runTvEngine, 5000);
+    setInterval(updateHuClockText, 1000);
+    initTicker();
+    setInterval(loadTickerConfig, 30000);
+    setInterval(evaluateTicker, 1000);
+    updateHuClockText();
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => {
+            console.log('Service worker regisztráció sikertelen:', err);
+        });
+    });
+}
+</script>
+</body>
+</html>
