@@ -1866,13 +1866,13 @@
     "ratio": ""
   },
   "TOR-TÚRA 2": {
-    "url": "https://ok.ru/videoembed/2642199579347",
+    "url": "https://ok.ru/videoembed/18116540959270",
     "duration": 5523,
     "rating": "12",
     "ratio": ""
   },
   "TOR-TÚRA": {
-    "url": "https://ok.ru/videoembed/3041530153683",
+    "url": "https://ok.ru/videoembed/18116540566054",
     "duration": 5681,
     "rating": "12",
     "ratio": ""
@@ -12107,7 +12107,7 @@
     "rating": "18",
     "ratio": ""
   },
-  "VIVA - ELVISZLEK MAGAMMAL 1. - EMBER MÁRK": {
+  "VIVA - ELVISZLEK MAGAMMAL 1.: EMBER MÁRK": {
     "url": "https://ok.ru/videoembed/17018179029672",
     "duration": 3583,
     "rating": "12",
@@ -13733,7 +13733,7 @@
     "rating": "12",
     "ratio": ""
   },
-  "VIVA - ELVISZLEK MAGAMMAL 2.": {
+  "VIVA - ELVISZLEK MAGAMMAL 2.: IVÁN (IVAN & THE PARAZOL)": {
     "url": "https://ok.ru/videoembed/17076943456936",
     "duration": 3346,
     "rating": "12",
@@ -15047,7 +15047,7 @@
     "rating": "12",
     "ratio": ""
   },
-  "VIVA- ELVISZLEK MAGAMMAL 4.: CARSON COMA": {
+  "VIVA - ELVISZLEK MAGAMMAL 4.: CARSON COMA": {
     "url": "https://ok.ru/videoembed/17286885411496",
     "duration": 618,
     "rating": "12",
@@ -15494,6 +15494,30 @@
   "VIVA CHART SHOW 2026/49.": {
     "url": "https://ok.ru/videoembed/17372334656168",
     "duration": 5019,
+    "rating": "12",
+    "ratio": ""
+  },
+  "NEKEM 8": {
+    "url": "https://ok.ru/videoembed/17820892924452",
+    "duration": 5880,
+    "rating": "16",
+    "ratio": ""
+  },
+  "VIVA - ELVISZLEK MAGAMMAL 5.: AZAHRIAH": {
+    "url": "https://ok.ru/videoembed/17384824048296",
+    "duration": 3583,
+    "rating": "12",
+    "ratio": ""
+  },
+  "VIVA LIVE - NEMES TIBOR ADVENTI KONCERT": {
+    "url": "https://ok.ru/videoembed/17384824113832",
+    "duration": 3545,
+    "rating": "",
+    "ratio": ""
+  },
+  "VIVA ROAD MOVIE 8. - ROAD": {
+    "url": "https://ok.ru/videoembed/17384824179368",
+    "duration": 1758,
     "rating": "12",
     "ratio": ""
   }
