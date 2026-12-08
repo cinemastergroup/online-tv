@@ -303,13 +303,15 @@
         .channel-list-hint { padding: 8px 4%; font-size: clamp(12px, 1.1vw, 18px); color: #9fb0cc; border-top: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
 
         /* Oldalsó EPG (jobbra nyíl a csatornalistán) */
-        .channel-epg { position: absolute; top: 0; bottom: 0; left: 44%; width: 38%; display: none; flex-direction: column; background: rgba(10, 13, 30, 0.94); border-right: 2px solid rgba(255, 255, 255, 0.14); z-index: 1500 !important; box-sizing: border-box; --cl-row-h: 84px; color: #fff; }
+        .channel-epg { position: absolute; top: 0; bottom: 0; left: 44%; width: 50%; display: none; flex-direction: column; background: rgba(10, 13, 30, 0.94); border-right: 2px solid rgba(255, 255, 255, 0.14); z-index: 1500 !important; box-sizing: border-box; --cl-row-h: 84px; color: #fff; }
         .channel-epg.open { display: flex; }
         .ce-head { padding: 10px 4%; font-size: calc(var(--cl-row-h) * 0.32); font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ce-rows { flex: 1; overflow-y: auto; scrollbar-width: none; }
+        .ce-rows { position: relative; flex: 1; overflow-y: auto; scrollbar-width: none; }
         .ce-rows::-webkit-scrollbar { display: none; }
         .ce-row { display: flex; align-items: baseline; padding: 6px 4%; font-size: calc(var(--cl-row-h) * 0.26); border-bottom: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid transparent; }
         .ce-row.now { border-left-color: #ff3b3b; background: rgba(255, 59, 59, 0.18); }
+        .ce-row.sel { background: linear-gradient(180deg, rgba(255, 90, 90, 0.55), rgba(150, 20, 30, 0.75)); border-left-color: #fff; outline: 2px solid rgba(255, 255, 255, 0.8); outline-offset: -2px; }
+        .channel-list.unfocused .cl-row.selected { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
         .ce-time { min-width: 34%; color: #ffb300; font-weight: 600; font-size: 0.85em; }
         .ce-title { flex: 1; min-width: 0; font-weight: 600; }
     </style>
@@ -343,7 +345,7 @@
         <!-- Csatornaváltó lista (VISSZA gomb): a lejátszó bal oldalán, teljes képernyőben is látszik -->
         <div id="channelList" class="channel-list" role="listbox" aria-label="Csatornaváltó">
             <div id="channelListRows" class="channel-list-rows"></div>
-            <div class="channel-list-hint">▲▼ választás &nbsp;·&nbsp; ▶ műsor &nbsp;·&nbsp; OK: váltás &nbsp;·&nbsp; VISSZA: bezár</div>
+            <div class="channel-list-hint">▲▼ választás &nbsp;·&nbsp; ▶ műsor &nbsp;·&nbsp; ◀ vissza a listához &nbsp;·&nbsp; OK: váltás &nbsp;·&nbsp; VISSZA: bezár</div>
         </div>
         <div id="channelEpg" class="channel-epg">
             <div id="channelEpgHead" class="ce-head"></div>
@@ -880,6 +882,8 @@ const channelEpgEl = document.getElementById('channelEpg');
 const channelEpgHead = document.getElementById('channelEpgHead');
 const channelEpgRows = document.getElementById('channelEpgRows');
 let channelEpgOpen = false;
+let channelEpgFocus = false; // a kurzor az EPG-oszlopban van
+let channelEpgSel = 0;
 let channelEpgToken = 0;
 const channelEpgCache = {}; // csatorna -> { t: letöltés ideje, items: [...] }
 
@@ -937,17 +941,33 @@ async function renderChannelEpg() {
         channelEpgRows.appendChild(row);
     });
     channelEpgRows.scrollTop = 0;
+    if (channelEpgFocus) setChannelEpgSel(0);
+}
+
+function setChannelEpgSel(i) {
+    const rows = Array.from(channelEpgRows.querySelectorAll('.ce-row'));
+    if (rows.length === 0) return;
+    channelEpgSel = Math.max(0, Math.min(rows.length - 1, i));
+    rows.forEach((r, idx) => r.classList.toggle('sel', idx === channelEpgSel));
+    const row = rows[channelEpgSel];
+    const top = row.offsetTop, bottom = top + row.offsetHeight;
+    if (top < channelEpgRows.scrollTop) { channelEpgRows.scrollTop = top; }
+    else if (bottom > channelEpgRows.scrollTop + channelEpgRows.clientHeight) { channelEpgRows.scrollTop = bottom - channelEpgRows.clientHeight; }
 }
 
 function openChannelEpg() {
     const item = channelListItems[channelListIndex];
     if (!item || item.action) return;
     channelEpgOpen = true;
-    renderChannelEpg();
+    channelEpgFocus = true;
+    channelListEl.classList.add('unfocused');
+    if (channelEpgRows.querySelector('.ce-row')) { setChannelEpgSel(0); } else { renderChannelEpg(); }
 }
 
 function closeChannelEpg() {
     channelEpgOpen = false;
+    channelEpgFocus = false;
+    channelListEl.classList.remove('unfocused');
     channelEpgToken++;
     channelEpgEl.classList.remove('open');
 }
@@ -955,6 +975,14 @@ function closeChannelEpg() {
 // A nyitott lista billentyűkezelése: true, ha lekezelte az eseményt
 function handleChannelListKey(e) {
     resetChannelListAutoHide();
+    if (channelEpgFocus) { // a kurzor az EPG-oszlopban van
+        if (e.key === 'ArrowDown' || e.keyCode === 40) { e.preventDefault(); setChannelEpgSel(channelEpgSel + 1); return true; }
+        if (e.key === 'ArrowUp' || e.keyCode === 38) { e.preventDefault(); setChannelEpgSel(channelEpgSel - 1); return true; }
+        if (e.key === 'ArrowLeft' || e.keyCode === 37) { e.preventDefault(); closeChannelEpg(); return true; }
+        if (e.key === 'ArrowRight' || e.keyCode === 39) { e.preventDefault(); return true; }
+        if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) { e.preventDefault(); activateChannelListItem(channelListIndex); return true; }
+        return false;
+    }
     if (e.key === 'ArrowDown' || e.keyCode === 40) { e.preventDefault(); moveChannelListSelection(1); return true; }
     if (e.key === 'ArrowUp' || e.keyCode === 38) { e.preventDefault(); moveChannelListSelection(-1); return true; }
     if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) { e.preventDefault(); activateChannelListItem(channelListIndex); return true; }
