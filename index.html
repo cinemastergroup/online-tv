@@ -961,7 +961,7 @@ function openChannelEpg() {
     channelEpgOpen = true;
     channelEpgFocus = true;
     channelListEl.classList.add('unfocused');
-    if (channelEpgRows.querySelector('.ce-row')) { setChannelEpgSel(0); } else { renderChannelEpg(); }
+    renderChannelEpg(); // mindig újrarajzoljuk (a gyorsítótárból), mert közben másik csatornára léphettünk
 }
 
 function closeChannelEpg() {
