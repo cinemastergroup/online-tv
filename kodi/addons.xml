@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="plugin.video.cinemaster" name="CineMaster TV" version="1.0.0" provider-name="CineMaster Group">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.python.script" library="launcher.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="kodi.addon.metadata">
+        <summary lang="hu_HU">CineMaster TV – élő csatornák</summary>
+        <description lang="hu_HU">A CineMaster Group élő internetes tévécsatornái (CineMaster, CineMaster 2, CineMaster+4K, RetroTV, Best Hits TV, VIVA TV) csatornaváltó listával, műsorújsággal, logókkal és futószöveggel.</description>
+        <summary lang="en_GB">CineMaster TV – live channels</summary>
+        <description lang="en_GB">Live internet TV channels of CineMaster Group with channel list, programme guide, on-screen logos and ticker.</description>
+        <platform>all</platform>
+        <language>hu</language>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+<addon id="repository.cinemastergroup" name="CineMaster Group Repository" version="1.0.0" provider-name="CineMaster Group">
+    <extension point="xbmc.addon.repository" name="CineMaster Group Repository">
+        <dir>
+            <info compressed="false">https://cinemastergroup.github.io/online-tv/kodi/addons.xml</info>
+            <checksum>https://cinemastergroup.github.io/online-tv/kodi/addons.xml.md5</checksum>
+            <datadir zip="true">https://cinemastergroup.github.io/online-tv/kodi/</datadir>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="hu_HU">CineMaster Group kiegészítő-tár</summary>
+        <description lang="hu_HU">A CineMaster TV Kodi-kiegészítő telepítéséhez és automatikus frissítéséhez.</description>
+        <platform>all</platform>
+        <assets><icon>icon.png</icon></assets>
+    </extension>
+</addon>
+</addons>
