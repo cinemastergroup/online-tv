@@ -95,7 +95,7 @@
     "rating": "12",
     "ratio": ""
   },
-  "SKORPIÓKIRÁLY": {
+  "A SKORPIÓKIRÁLY": {
     "url": "https://ok.ru/videoembed/15734030076454",
     "duration": 5489,
     "rating": "12",
@@ -4124,25 +4124,25 @@
   "BEST MIX KARÁCSONY, 4.": {
     "url": "https://ok.ru/videoembed/15505678338728",
     "duration": 1732,
-    "rating": "12",
+    "rating": "",
     "ratio": ""
   },
   "BEST MIX KARÁCSONY, 3.": {
     "url": "https://ok.ru/videoembed/15505678273192",
     "duration": 1760,
-    "rating": "12",
+    "rating": "",
     "ratio": ""
   },
   "BEST MIX KARÁCSONY, 2.": {
     "url": "https://ok.ru/videoembed/15505678207656",
     "duration": 1682,
-    "rating": "12",
+    "rating": "",
     "ratio": ""
   },
   "BEST MIX KARÁCSONY, 1.": {
     "url": "https://ok.ru/videoembed/15505677879976",
     "duration": 1756,
-    "rating": "12",
+    "rating": "",
     "ratio": ""
   },
   "MINDENKI": {
@@ -4848,13 +4848,13 @@
     "ratio": ""
   },
   "-BH_Ajánló01": {
-    "url": "https://vk.ru/video_ext.php?oid=-243297396&id=456239143&hash=7e71325734487167",
+    "url": "https://ok.ru/videoembed/15582438361768",
     "duration": 134,
     "rating": "",
     "ratio": ""
   },
   "-BH_Ajánló02": {
-    "url": "https://vk.ru/video_ext.php?oid=-243297396&id=456239142&hash=d725cb036462226b",
+    "url": "https://ok.ru/videoembed/15585898728104",
     "duration": 278,
     "rating": "",
     "ratio": ""
@@ -6627,7 +6627,7 @@
     "url": "https://ok.ru/videoembed/16303285144100",
     "duration": 5294,
     "rating": "12",
-    "ratio": ""
+    "ratio": "4:3"
   },
   "KÖRHINTA": {
     "url": "https://ok.ru/videoembed/16289597688356",
@@ -11447,19 +11447,19 @@
     "rating": "12",
     "ratio": ""
   },
-  "BONCZ-MARKOS-NÁDAS: HANGOSKODNI TILOS!": {
+  "HUMORKOKTÉL - BONCZ-MARKOS-NÁDAS: HANGOSKODNI TILOS!": {
     "url": "https://ok.ru/videoembed/16852795919016",
     "duration": 3723,
     "rating": "12",
     "ratio": "4:3"
   },
-  "HOFI TÜKRE: TEMETNÉM A MUNKÁT": {
+  "HUMORKOKTÉL - HOFI TÜKRE: TEMETNÉM A MUNKÁT": {
     "url": "https://ok.ru/videoembed/16852795984552",
     "duration": 4174,
     "rating": "12",
     "ratio": "4:3"
   },
-  "HOFI TÜKRE: TISZTA ŐRÜLTEK HÁZA": {
+  "HUMORKOKTÉL - HOFI TÜKRE: TISZTA ŐRÜLTEK HÁZA": {
     "url": "https://ok.ru/videoembed/16852796050088",
     "duration": 2560,
     "rating": "12",
@@ -15585,6 +15585,792 @@
     "url": "https://ok.ru/videoembed/17443674327720",
     "duration": 2048,
     "rating": "12",
+    "ratio": ""
+  },
+  "A CSÓKFÜLKE (4K)": {
+    "url": "https://ok.ru/videoembed/12144483830463",
+    "duration": 6303,
+    "rating": "12",
+    "ratio": ""
+  },
+  "ALKALMI RANDEVÚ (4K)": {
+    "url": "https://ok.ru/videoembed/12494506822335",
+    "duration": 6285,
+    "rating": "12",
+    "ratio": ""
+  },
+  "MINDENKÉPPEN TALÁN (4K)": {
+    "url": "https://ok.ru/videoembed/9135037680319",
+    "duration": 6701,
+    "rating": "12",
+    "ratio": ""
+  },
+  "TEMETETLEN MÚLT (4K)": {
+    "url": "https://ok.ru/videoembed/8988720499391",
+    "duration": 7753,
+    "rating": "16",
+    "ratio": ""
+  },
+  "PSYCHO (4K)": {
+    "url": "https://ok.ru/videoembed/8927147920063",
+    "duration": 6545,
+    "rating": "18",
+    "ratio": ""
+  },
+  "ALUDJ CSAK, ÉN ÁLMODOM! (4K)": {
+    "url": "https://ok.ru/videoembed/8748971920063",
+    "duration": 6196,
+    "rating": "12",
+    "ratio": ""
+  },
+  "ROBIN HOOD, A TOLVAJOK FEJEDELME (4K)": {
+    "url": "https://ok.ru/videoembed/5169880369855",
+    "duration": 9349,
+    "rating": "12",
+    "ratio": ""
+  },
+  "ELHAGYOTT SZOBA (4K)": {
+    "url": "https://ok.ru/videoembed/8739893873343",
+    "duration": 5106,
+    "rating": "18",
+    "ratio": ""
+  },
+  "AMERIKAI PITE (4K)": {
+    "url": "https://ok.ru/videoembed/8215669967551",
+    "duration": 5733,
+    "rating": "16",
+    "ratio": ""
+  },
+  "FLÖRT A FELLEGEKBEN (4K)": {
+    "url": "https://ok.ru/videoembed/8499351587519",
+    "duration": 5240,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZENVEDÉLYEK VIHARÁBAN (4K)": {
+    "url": "https://ok.ru/videoembed/8518223596223",
+    "duration": 7970,
+    "rating": "12",
+    "ratio": ""
+  },
+  "TÖK ALSÓ (4K)": {
+    "url": "https://ok.ru/videoembed/7359555504831",
+    "duration": 5307,
+    "rating": "12",
+    "ratio": ""
+  },
+  "FEKETE TELEFON (4K)": {
+    "url": "https://ok.ru/videoembed/7237101685439",
+    "duration": 6203,
+    "rating": "16",
+    "ratio": ""
+  },
+  "BARBÁR (4K)": {
+    "url": "https://ok.ru/videoembed/7246053509823",
+    "duration": 6157,
+    "rating": "18",
+    "ratio": ""
+  },
+  "AZ ESEMÉNY (4K)": {
+    "url": "https://ok.ru/videoembed/7136734218943",
+    "duration": 5360,
+    "rating": "16",
+    "ratio": ""
+  },
+  "MAMMA MIA! 2 - SOSE HAGYJUK ABBA! (4K)": {
+    "url": "https://ok.ru/videoembed/7029668514495",
+    "duration": 6820,
+    "rating": "12",
+    "ratio": ""
+  },
+  "MIÉRT PONT Ő? (4K)": {
+    "url": "https://ok.ru/videoembed/6832988687039",
+    "duration": 6673,
+    "rating": "16",
+    "ratio": ""
+  },
+  "A SKORPIÓKIRÁLY (4K)": {
+    "url": "https://ok.ru/videoembed/6575695399615",
+    "duration": 5483,
+    "rating": "12",
+    "ratio": ""
+  },
+  "BŰNVADÁSZOK (4K)": {
+    "url": "https://ok.ru/videoembed/6406292310719",
+    "duration": 6852,
+    "rating": "12",
+    "ratio": ""
+  },
+  "KINCS, AMI NINCS (4K)": {
+    "url": "https://ok.ru/videoembed/6403419278015",
+    "duration": 6397,
+    "rating": "12",
+    "ratio": ""
+  },
+  "HOLNAPUTÁN (4K)": {
+    "url": "https://ok.ru/videoembed/5232791259839",
+    "duration": 7421,
+    "rating": "12",
+    "ratio": ""
+  },
+  "UNDERWORLD (4K)": {
+    "url": "https://ok.ru/videoembed/5133540133567",
+    "duration": 8016,
+    "rating": "16",
+    "ratio": ""
+  },
+  "VIVA - 1ÓRA - VIVA FRISSENSÜLTEK": {
+    "url": "https://ok.ru/videoembed/17456490023592",
+    "duration": 3654,
+    "rating": "12",
+    "ratio": ""
+  },
+  "VIVA - JÖN AZ ÜNNEP! 13.": {
+    "url": "https://ok.ru/videoembed/17456489958056",
+    "duration": 1994,
+    "rating": "12",
+    "ratio": ""
+  },
+  "EGY RÉM RENDES CSALÁD, III/10.": {
+    "url": "https://ok.ru/videoembed/17456209201832",
+    "duration": 1395,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/4.": {
+    "url": "https://ok.ru/videoembed/17456210250408",
+    "duration": 1398,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/20.": {
+    "url": "https://ok.ru/videoembed/17456210119336",
+    "duration": 1393,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/2.": {
+    "url": "https://ok.ru/videoembed/17456210184872",
+    "duration": 1396,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/19.": {
+    "url": "https://ok.ru/videoembed/17456209988264",
+    "duration": 1396,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/18.": {
+    "url": "https://ok.ru/videoembed/17456209857192",
+    "duration": 1396,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/17.": {
+    "url": "https://ok.ru/videoembed/17456210053800",
+    "duration": 1395,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/15.": {
+    "url": "https://ok.ru/videoembed/17456209726120",
+    "duration": 1394,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/16.": {
+    "url": "https://ok.ru/videoembed/17456209791656",
+    "duration": 1398,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/14.": {
+    "url": "https://ok.ru/videoembed/17456209332904",
+    "duration": 1395,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/12.": {
+    "url": "https://ok.ru/videoembed/17456209267368",
+    "duration": 1394,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/13.": {
+    "url": "https://ok.ru/videoembed/17456209398440",
+    "duration": 1397,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/11.": {
+    "url": "https://ok.ru/videoembed/17456209070760",
+    "duration": 1393,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/8.": {
+    "url": "https://ok.ru/videoembed/17456208939688",
+    "duration": 1366,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/9.": {
+    "url": "https://ok.ru/videoembed/17456209005224",
+    "duration": 1395,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/7.": {
+    "url": "https://ok.ru/videoembed/17456208808616",
+    "duration": 1397,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/6.": {
+    "url": "https://ok.ru/videoembed/17456208612008",
+    "duration": 1395,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/5.": {
+    "url": "https://ok.ru/videoembed/17456208546472",
+    "duration": 1394,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/3.": {
+    "url": "https://ok.ru/videoembed/17456208480936",
+    "duration": 1392,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/22.": {
+    "url": "https://ok.ru/videoembed/17456208349864",
+    "duration": 1394,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "EGY RÉM RENDES CSALÁD, III/21.": {
+    "url": "https://ok.ru/videoembed/17456208284328",
+    "duration": 1395,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/9.": {
+    "url": "https://ok.ru/videoembed/17456031271592",
+    "duration": 2494,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/3.": {
+    "url": "https://ok.ru/videoembed/17456031730344",
+    "duration": 2579,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/1.": {
+    "url": "https://ok.ru/videoembed/17456032320168",
+    "duration": 2578,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/10.": {
+    "url": "https://ok.ru/videoembed/17456032189096",
+    "duration": 2603,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/7.": {
+    "url": "https://ok.ru/videoembed/17456032058024",
+    "duration": 2580,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/6.": {
+    "url": "https://ok.ru/videoembed/17456031926952",
+    "duration": 2578,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/4.": {
+    "url": "https://ok.ru/videoembed/17456031861416",
+    "duration": 2567,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/5.": {
+    "url": "https://ok.ru/videoembed/17456031795880",
+    "duration": 2551,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/2.": {
+    "url": "https://ok.ru/videoembed/17456031599272",
+    "duration": 2580,
+    "rating": "18",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, II/10.": {
+    "url": "https://ok.ru/videoembed/17456031468200",
+    "duration": 2593,
+    "rating": "16",
+    "ratio": ""
+  },
+  "BATES MOTEL - PSYCHO A KEZDETEKTŐL, III/8.": {
+    "url": "https://ok.ru/videoembed/17456031337128",
+    "duration": 2577,
+    "rating": "18",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/1.": {
+    "url": "https://ok.ru/videoembed/9537007520294",
+    "duration": 2482,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/2.": {
+    "url": "https://ok.ru/videoembed/9537007913510",
+    "duration": 2447,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/3.": {
+    "url": "https://ok.ru/videoembed/9537008241190",
+    "duration": 2469,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/4.": {
+    "url": "https://ok.ru/videoembed/9537008634406",
+    "duration": 2469,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/5.": {
+    "url": "https://ok.ru/videoembed/9537009158694",
+    "duration": 2397,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/6.": {
+    "url": "https://ok.ru/videoembed/9537009355302",
+    "duration": 2470,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/7.": {
+    "url": "https://ok.ru/videoembed/9537009551910",
+    "duration": 2475,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/8.": {
+    "url": "https://ok.ru/videoembed/9537009814054",
+    "duration": 2474,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/9.": {
+    "url": "https://ok.ru/videoembed/9537010338342",
+    "duration": 2464,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/10.": {
+    "url": "https://ok.ru/videoembed/9537010731558",
+    "duration": 2458,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/11.": {
+    "url": "https://ok.ru/videoembed/9537011714598",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/12.": {
+    "url": "https://ok.ru/videoembed/9537012369958",
+    "duration": 2471,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/13.": {
+    "url": "https://ok.ru/videoembed/9537012697638",
+    "duration": 2471,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/14.": {
+    "url": "https://ok.ru/videoembed/9537013418534",
+    "duration": 2472,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/15.": {
+    "url": "https://ok.ru/videoembed/9537014401574",
+    "duration": 2472,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/16.": {
+    "url": "https://ok.ru/videoembed/9537014794790",
+    "duration": 2425,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/17.": {
+    "url": "https://ok.ru/videoembed/9537015122470",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, IV/18.": {
+    "url": "https://ok.ru/videoembed/9537015450150",
+    "duration": 2398,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/1.": {
+    "url": "https://ok.ru/videoembed/9575318030886",
+    "duration": 2480,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/2.": {
+    "url": "https://ok.ru/videoembed/9575318620710",
+    "duration": 2479,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/3.": {
+    "url": "https://ok.ru/videoembed/9575318948390",
+    "duration": 2468,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/4.": {
+    "url": "https://ok.ru/videoembed/9575319669286",
+    "duration": 2467,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/5.": {
+    "url": "https://ok.ru/videoembed/9575320586790",
+    "duration": 2489,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/6.": {
+    "url": "https://ok.ru/videoembed/9575321569830",
+    "duration": 2489,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/7.": {
+    "url": "https://ok.ru/videoembed/9575322683942",
+    "duration": 2418,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/8.": {
+    "url": "https://ok.ru/videoembed/9575323404838",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/9.": {
+    "url": "https://ok.ru/videoembed/9575324322342",
+    "duration": 2434,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/10.": {
+    "url": "https://ok.ru/videoembed/9575324650022",
+    "duration": 2477,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/11.": {
+    "url": "https://ok.ru/videoembed/9575325436454",
+    "duration": 2474,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/12.": {
+    "url": "https://ok.ru/videoembed/9575326026278",
+    "duration": 2517,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/13.": {
+    "url": "https://ok.ru/videoembed/9575326419494",
+    "duration": 2484,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/14.": {
+    "url": "https://ok.ru/videoembed/9575326878246",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/15.": {
+    "url": "https://ok.ru/videoembed/9609682487846",
+    "duration": 2473,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/16.": {
+    "url": "https://ok.ru/videoembed/9609682684454",
+    "duration": 2475,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/17.": {
+    "url": "https://ok.ru/videoembed/9609682749990",
+    "duration": 2477,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/18.": {
+    "url": "https://ok.ru/videoembed/9609682815526",
+    "duration": 2479,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/19.": {
+    "url": "https://ok.ru/videoembed/9609682881062",
+    "duration": 2475,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/20.": {
+    "url": "https://ok.ru/videoembed/9609682946598",
+    "duration": 2480,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/21.": {
+    "url": "https://ok.ru/videoembed/9609683012134",
+    "duration": 2479,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/22.": {
+    "url": "https://ok.ru/videoembed/9609683077670",
+    "duration": 2451,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/23.": {
+    "url": "https://ok.ru/videoembed/9609683470886",
+    "duration": 2479,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, V/24.": {
+    "url": "https://ok.ru/videoembed/9609683601958",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/1.": {
+    "url": "https://ok.ru/videoembed/9633453902374",
+    "duration": 2487,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/2.": {
+    "url": "https://ok.ru/videoembed/9633454230054",
+    "duration": 2461,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/3.": {
+    "url": "https://ok.ru/videoembed/9633454426662",
+    "duration": 2404,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/4.": {
+    "url": "https://ok.ru/videoembed/9633455082022",
+    "duration": 2464,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/5.": {
+    "url": "https://ok.ru/videoembed/9633455540774",
+    "duration": 2474,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/6.": {
+    "url": "https://ok.ru/videoembed/9633455671846",
+    "duration": 2474,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/7.": {
+    "url": "https://ok.ru/videoembed/9633455933990",
+    "duration": 2466,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/8.": {
+    "url": "https://ok.ru/videoembed/9633456130598",
+    "duration": 2469,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/9.": {
+    "url": "https://ok.ru/videoembed/9633456654886",
+    "duration": 2446,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/10.": {
+    "url": "https://ok.ru/videoembed/9633457441318",
+    "duration": 2449,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/11.": {
+    "url": "https://ok.ru/videoembed/9633458031142",
+    "duration": 2479,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/12.": {
+    "url": "https://ok.ru/videoembed/9633460193830",
+    "duration": 2477,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/13.": {
+    "url": "https://ok.ru/videoembed/9633460587046",
+    "duration": 2480,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/14.": {
+    "url": "https://ok.ru/videoembed/9653876361766",
+    "duration": 2463,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/15.": {
+    "url": "https://ok.ru/videoembed/9653877148198",
+    "duration": 2480,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/16.": {
+    "url": "https://ok.ru/videoembed/9653877738022",
+    "duration": 2475,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/17.": {
+    "url": "https://ok.ru/videoembed/9653878196774",
+    "duration": 2481,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/18.": {
+    "url": "https://ok.ru/videoembed/9653878852134",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/19.": {
+    "url": "https://ok.ru/videoembed/9653879245350",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/20.": {
+    "url": "https://ok.ru/videoembed/9653879507494",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/21.": {
+    "url": "https://ok.ru/videoembed/9653880031782",
+    "duration": 2473,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/22.": {
+    "url": "https://ok.ru/videoembed/9653880818214",
+    "duration": 2476,
+    "rating": "12",
+    "ratio": ""
+  },
+  "SZÜLETETT FELESÉGEK, VI/23.": {
+    "url": "https://ok.ru/videoembed/9653881211430",
+    "duration": 2477,
+    "rating": "12",
+    "ratio": ""
+  },
+  "HUMORKOKTÉL - ALFONZÓ: IDE FIGYELJENEK EMBEREK!": {
+    "url": "https://ok.ru/videoembed/17457556294312",
+    "duration": 4807,
+    "rating": "12",
+    "ratio": "4:3"
+  },
+  "SZTÁRBAN SZTÁR, IX/1.": {
+    "url": "https://ok.ru/videoembed/17457780099752",
+    "duration": 11951,
+    "rating": "12",
+    "ratio": ""
+  },
+  "VIVA CHART SHOW 2026/50.": {
+    "url": "https://ok.ru/videoembed/17472145263272",
+    "duration": 5021,
+    "rating": "12",
+    "ratio": ""
+  },
+  "PÁSZTOR ERZSI EMLÉKÉRE - PÓTCAST INTERJÚ (2025)": {
+    "url": "https://ok.ru/videoembed/17472146705064",
+    "duration": 4821,
+    "rating": "12",
+    "ratio": ""
+  },
+  "A BÉRANYA (4K)": {
+    "url": "https://ok.ru/videoembed/3845540285074",
+    "duration": 6411,
+    "rating": "16",
+    "ratio": ""
+  },
+  "A BÉRANYA": {
+    "url": "https://ok.ru/videoembed/3093294156499",
+    "duration": 6411,
+    "rating": "16",
+    "ratio": ""
+  },
+  "VIVA DANCE13 2026/50.": {
+    "url": "https://ok.ru/videoembed/17486031096488",
+    "duration": 3618,
+    "rating": "12",
+    "ratio": ""
+  },
+  "VIVA - ELVISZLEK MAGAMMAL 6.: MILLER DÁVID ÉS ULLMANN MÓNIKA": {
+    "url": "https://ok.ru/videoembed/17486030965416",
+    "duration": 3582,
+    "rating": "12",
+    "ratio": ""
+  },
+  "VIVA ROAD MOVIE 9. - TANKCSAPDA": {
+    "url": "https://ok.ru/videoembed/17486031030952",
+    "duration": 1868,
+    "rating": "12",
+    "ratio": ""
+  },
+  "VIVA LIVE - AZAHRIAH KONCERT (2025)": {
+    "url": "https://ok.ru/videoembed/17486388005544",
+    "duration": 5898,
+    "rating": "16",
     "ratio": ""
   }
 }
