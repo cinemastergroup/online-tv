@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<script>(function(){
+ // --- polyfillek (régi Chromium alapú Tizen böngészők) ---
+ if(!String.prototype.padStart){String.prototype.padStart=function(n,s){var t=String(this);s=s===undefined?' ':String(s);if(t.length>=n||!s)return t;var p='';while(p.length<n-t.length)p+=s;return p.slice(0,n-t.length)+t;};}
+ if(!String.prototype.padEnd){String.prototype.padEnd=function(n,s){var t=String(this);s=s===undefined?' ':String(s);if(t.length>=n||!s)return t;var p='';while(p.length<n-t.length)p+=s;return t+p.slice(0,n-t.length);};}
+ if(!String.prototype.includes){String.prototype.includes=function(x,i){return this.indexOf(x,i)!==-1;};}
+ if(!String.prototype.startsWith){String.prototype.startsWith=function(x,i){i=i||0;return this.substr(i,x.length)===x;};}
+ if(!String.prototype.endsWith){String.prototype.endsWith=function(x,l){var t=String(this);if(l===undefined||l>t.length)l=t.length;return t.substring(l-x.length,l)===x;};}
+ if(!Array.prototype.includes){Array.prototype.includes=function(x,i){var a=Object(this),n=a.length>>>0;i=i|0;if(i<0)i=Math.max(0,n+i);for(;i<n;i++){if(a[i]===x||(x!==x&&a[i]!==a[i]))return true;}return false;};}
+ if(!Array.prototype.find){Array.prototype.find=function(f,t){for(var i=0;i<this.length;i++){if(f.call(t,this[i],i,this))return this[i];}};}
+ if(!Array.prototype.findIndex){Array.prototype.findIndex=function(f,t){for(var i=0;i<this.length;i++){if(f.call(t,this[i],i,this))return i;}return -1;};}
+ if(!Array.from){Array.from=function(a,f){var r=[],i;if(a&&a.length!==undefined){for(i=0;i<a.length;i++)r.push(f?f(a[i],i):a[i]);}return r;};}
+ if(!Object.assign){Object.assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k))t[k]=s[k];}return t;};}
+ if(!Object.entries){Object.entries=function(o){return Object.keys(o).map(function(k){return [k,o[k]];});};}
+ if(!Object.values){Object.values=function(o){return Object.keys(o).map(function(k){return o[k];});};}
+ if(window.Promise&&!Promise.prototype.finally){Promise.prototype.finally=function(f){var P=this.constructor;return this.then(function(v){return P.resolve(f()).then(function(){return v;});},function(e){return P.resolve(f()).then(function(){throw e;});});};}
+ if(window.Promise&&!Promise.allSettled){Promise.allSettled=function(a){return Promise.all(Array.prototype.map.call(a,function(p){return Promise.resolve(p).then(function(v){return {status:'fulfilled',value:v};},function(e){return {status:'rejected',reason:e};});}));};}
+ if(window.Element&&!Element.prototype.matches){Element.prototype.matches=Element.prototype.webkitMatchesSelector||Element.prototype.msMatchesSelector;}
+ if(window.Element&&!Element.prototype.closest){Element.prototype.closest=function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentElement;}return null;};}
+ if(!window.requestAnimationFrame){window.requestAnimationFrame=function(f){return setTimeout(f,16);};}
+ // --- flex gap támogatás felismerése ---
+ try{
+  var f=document.createElement('div');f.style.cssText='display:flex;flex-direction:column;gap:1px;position:absolute;visibility:hidden';
+  f.appendChild(document.createElement('div'));f.appendChild(document.createElement('div'));
+  f.firstChild.style.height=f.lastChild.style.height='1px';
+  document.documentElement.appendChild(f);var ok=f.scrollHeight===3;document.documentElement.removeChild(f);
+  if(!ok)document.documentElement.className+=' no-flex-gap';
+ }catch(e){document.documentElement.className+=' no-flex-gap';}
+ // --- hibakijelző (a TV-n nincs konzol): ?debug=1 vagy hiba esetén megjelenik ---
+ var box=null,n=0;
+ function show(m){
+  try{
+   if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40%;overflow:auto;background:rgba(160,0,0,.92);color:#fff;font:14px monospace;padding:8px;z-index:2147483647;white-space:pre-wrap';
+    (document.body||document.documentElement).appendChild(box);}
+   if(n++<8)box.appendChild(document.createTextNode(m+'\n'));
+  }catch(e){}
+ }
+ window.addEventListener('error',function(e){show('JS hiba: '+(e.message||'?')+' @'+(e.lineno||0)+':'+(e.colno||0));});
+ window.addEventListener('unhandledrejection',function(e){show('Promise hiba: '+((e.reason&&e.reason.message)||e.reason));});
+})();
+</script>
+    <meta charset="UTF-8">
+    <title>CineMaster Stream - Smart TV Live</title>
+
+    <!--PWA (telepíthető webapp) beállítások -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#cf0202">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <!-- iOS-specifikus: enélkül nem jelenik meg helyesen "Kezdőképernyőhöz adás" után -->
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CineMaster">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #090a0e; --panel-color: #141821; --accent-color: #cf0202; --text-color: #e3e8f0; --border-color: #262f3d; }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #090a0e; color: #e3e8f0; font-family: 'Segoe UI', Tahoma, sans-serif; overflow-x: hidden; }
+
+        .page-wrapper { display: flex; flex-direction: column; width: 100vw; height: 100vh; box-sizing: border-box; }
+
+        .tv-container {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 230px);
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        iframe, video { width: 100%; height: 100%; border: none; background: #000; position: absolute; top: 0; left: 0; z-index: 1; display: none; }
+
+        #embedFrame {
+            z-index: 2;
+            width: 106% !important;
+            height: 112% !important;
+            top: -6% !important;
+            left: -3% !important;
+        }
+
+        .tv-watermark {
+            position: absolute;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1001 !important;
+            display: block;
+            height: auto !important;
+        }
+
+        /* korhatár logo - nem árnyékolt */
+        .tv-rating {
+            position: absolute;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1001 !important;
+            display: none;
+            height: auto !important;
+        }
+
+        /* Futószöveg (ticker): a korhatár-karika mellett jobbra kezdődik, fehér betű, 50%-os átlátszó fekete háttér */
+        .tv-ticker {
+            position: absolute;
+            display: none;
+            overflow: hidden;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            font-weight: bold;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1000 !important;
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+        }
+        .tv-ticker-track {
+            display: inline-block;
+            padding-left: 100%; /* a szöveg a jobb szélről indul */
+            white-space: nowrap;
+            will-change: transform;
+        }
+        @keyframes tickerScroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+
+        /* Magyarországi pontos idő - csak Best Hits TV csatornán, a logó alatt */
+        .hu-clock {
+            position: absolute;
+            display: none;
+            pointer-events: none;
+            z-index: 1001 !important;
+            font-family: 'Zen Dots', cursive;
+            color: #7ec8ff;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+
+        .show-notifier-band {
+            position: absolute;
+            top: 7.5%;
+            right: -100%;
+            left: auto;
+            width: 70%;
+            height: 8.5%;
+            min-height: 42px;
+            max-height: 54px;
+            background: rgba(20, 24, 33, 0.85);
+            backdrop-filter: blur(8px);
+            border-bottom: 3px solid #cf0202;
+            border-bottom-left-radius: 8px;
+            z-index: 1000 !important;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            box-sizing: border-box;
+            transition: right 0.5s ease-in-out;
+            box-shadow: -4px 4px 20px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        .show-notifier-band.active {
+            right: 0;
+        }
+
+        .notifier-live-text {
+            color: #ff1744;
+            font-size: 1.65vw;
+            min-font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-right: 10px;
+            letter-spacing: 1px;
+        }
+
+        .notifier-title {
+            font-size: 1.65vw;
+            min-font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info-bar {
+            width: 100%;
+            height: 230px;
+            background: #141821;
+            border-top: 1px solid #262f3d;
+            padding: 20px 2%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 10;
+        }
+
+        .info-top-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .info-left { display: flex; flex-direction: column; }
+
+        /* EXIT gomb a cím-sor jobb oldalán */
+        .exit-btn {
+            background: #cf0202;
+            color: #ffffff;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .exit-btn:hover { transform: scale(1.05); }
+        .exit-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px #ffffff;
+        }
+        .badge-live { background: #ff1744; color: white; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; width: max-content; margin-bottom: 6px; }
+        .show-title { font-size: 24px; font-weight: bold; color: #fff; }
+        .time-info { font-size: 20px; font-weight: bold; color: #8a99ad; margin-left: 15px; }
+
+        .controls-right { display: flex; gap: 15px; align-items: center; }
+
+        /* EPG és Teljes Képernyő gombok logó-képei */
+        .icon-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            line-height: 0;
+            border-radius: 14px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            flex-shrink: 0;
+        }
+        .icon-btn img {
+            display: block;
+            height: 64px;
+            width: auto;
+            border-radius: 14px;
+        }
+        .icon-btn:hover { transform: scale(1.06); }
+        /* Enyhe vizuális elválasztás a csatornaikonok és az EPG/Teljes képernyő ikonok között */
+        .channel-btn + .icon-btn { margin-left: 10px; }
+
+        .channel-selector { display: flex; gap: 12px; width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 8px; align-items: center; }
+
+        /* a csatornagombok is logó-képek; az aktív csatornát fehér szegély jelzi */
+        .channel-btn {
+            background: transparent;
+            border: 3px solid transparent;
+            padding: 3px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+            line-height: 0;
+            flex-shrink: 0;
+        }
+        .channel-btn img {
+            display: block;
+            height: 64px;
+            width: auto;
+            border-radius: 12px;
+        }
+        .channel-btn:hover { transform: scale(1.05); }
+        .channel-btn.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 14px rgba(255,255,255,0.55);
+        }
+        /* külön, jól látható jelzés a távirányítóval/nyilakkal fókuszált gombon */
+        .channel-btn:focus-visible,
+        .icon-btn:focus-visible,
+        #epgCloseBtn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px #cf0202;
+        }
+        #epgCloseBtn:focus-visible { box-shadow: 0 0 0 3px #ffffff; }
+
+        .epg-modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 2000000000 !important; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .epg-modal-overlay.active { opacity: 1; pointer-events: auto; display: flex; justify-content: center; align-items: center; }
+        .epg-modal { width: 90%; max-width: 650px; background: #12161f; border: 1px solid #262f3d; border-radius: 16px; padding: 25px; box-sizing: border-box; max-height: 80vh; display: flex; flex-direction: column; }
+
+        .no-stream-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; color: transparent; background: #000000; z-index: 995; pointer-events: none; }
+
+        .unlock-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0f1115; z-index: 200001; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+        .unlock-btn { background: #cf0202; color: white; border: none; padding: 22px 50px; font-size: 24px; font-weight: bold; border-radius: 14px; cursor: pointer; }
+
+        :fullscreen .tv-container { width: 100vw; height: 100vh; }
+        :-webkit-full-screen .tv-container { width: 100vw; height: 100vh; }
+
+        /* Maszk a VK lejátszó betöltő pöttyei és felvillanó menüje elé */
+        .vk-mask { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 996; display: none; pointer-events: none; }
+
+        /* ===== Csatornaváltó lista (VISSZA gomb) ===== */
+        .channel-list {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 44%;
+            display: none;
+            flex-direction: column;
+            background: rgba(6, 9, 24, 0.94);
+            border-right: 2px solid rgba(255, 255, 255, 0.14);
+            z-index: 1500 !important;
+            box-sizing: border-box;
+            --cl-row-h: 84px;
+        }
+        .channel-list.open { display: flex; }
+        .channel-list-rows { flex: 1; position: relative; overflow-y: auto; scrollbar-width: none; padding: 6px 0; }
+        .channel-list-rows::-webkit-scrollbar { display: none; }
+        .cl-row {
+            display: flex;
+            align-items: center;
+            height: var(--cl-row-h);
+            padding: 0 2.5% 0 1%;
+            box-sizing: border-box;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #ffffff;
+        }
+        .cl-row.selected {
+            background: linear-gradient(180deg, rgba(255, 90, 90, 0.55), rgba(150, 20, 30, 0.75));
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        .cl-num { width: 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(var(--cl-row-h) * 0.5); font-weight: 600; line-height: 1; }
+        .cl-bar { width: 78%; height: calc(var(--cl-row-h) * 0.07); margin-top: 6%; background: rgba(255, 255, 255, 0.28); border-radius: 3px; overflow: hidden; }
+        .cl-bar i { display: block; height: 100%; width: 0; background: #ff3b3b; }
+        .cl-text { flex: 1; min-width: 0; padding: 0 3%; }
+        .cl-name { font-size: calc(var(--cl-row-h) * 0.34); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cl-title { font-size: calc(var(--cl-row-h) * 0.25); color: #ffd9d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .cl-logo { height: 72%; width: auto; border-radius: 6px; flex-shrink: 0; }
+        .cl-row.cl-action .cl-num { font-size: calc(var(--cl-row-h) * 0.42); }
+        .channel-list-hint { padding: 8px 4%; font-size: 14px; font-size: clamp(12px, 1.1vw, 18px); color: #9fb0cc; border-top: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
+
+        /* Oldalsó EPG (jobbra nyíl a csatornalistán) */
+        .channel-epg { position: absolute; top: 0; bottom: 0; left: 44%; width: 50%; display: none; flex-direction: column; background: rgba(10, 13, 30, 0.94); border-right: 2px solid rgba(255, 255, 255, 0.14); z-index: 1500 !important; box-sizing: border-box; --cl-row-h: 84px; color: #fff; }
+        .channel-epg.open { display: flex; }
+        .ce-head { padding: 10px 4%; font-size: calc(var(--cl-row-h) * 0.32); font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ce-rows { position: relative; flex: 1; overflow-y: auto; scrollbar-width: none; }
+        .ce-rows::-webkit-scrollbar { display: none; }
+        .ce-row { display: flex; align-items: baseline; padding: 6px 4%; font-size: calc(var(--cl-row-h) * 0.26); border-bottom: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid transparent; }
+        .ce-row.now { border-left-color: #ff3b3b; background: rgba(255, 59, 59, 0.18); }
+        .ce-row.sel { background: linear-gradient(180deg, rgba(255, 90, 90, 0.55), rgba(150, 20, 30, 0.75)); border-left-color: #fff; outline: 2px solid rgba(255, 255, 255, 0.8); outline-offset: -2px; }
+        .channel-list.unfocused .cl-row.selected { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
+        .ce-time { min-width: 34%; color: #ffb300; font-weight: 600; font-size: 0.85em; }
+        .ce-title { flex: 1; min-width: 0; font-weight: 600; }
+    
+/* Régi (Tizen) böngészők: a flex 'gap' pótlása */
+.no-flex-gap .controls-right > * + * { margin-left: 15px; }
+.no-flex-gap .channel-selector > * + * { margin-left: 12px; }
+.no-flex-gap .info-bar > * + * { margin-top: 18px; }
+</style>
+</head>
+<body>
+
+<div id="unlockOverlay" class="unlock-overlay">
+    <div style="font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; margin-bottom: 10px;">CINEMASTER TV</div>
+    <button class="unlock-btn" onclick="startTvWithAudio(event)">ÉLŐ ADÁS INDÍTÁSA 🔊</button>
+</div>
+
+<div class="page-wrapper" id="pageWrapper">
+
+    <div class="tv-container" id="mainTvContainer">
+        <div id="showNotifier" class="show-notifier-band">
+            <span id="notifierLiveText" class="notifier-live-text">MOST:</span>
+            <span id="notifierTitle" class="notifier-title">Műsor címe</span>
+        </div>
+
+        <div id="noStreamOverlay" class="no-stream-overlay"></div>
+        <div id="vkMask" class="vk-mask"></div>
+
+        <video id="tvEngine" autoplay></video>
+        <iframe id="archiveEngine" allowfullscreen style="display: none;"></iframe>
+
+        <img id="tvWatermark" class="tv-watermark" alt="Logo">
+        <img id="tvRating" class="tv-rating" alt="Rating">
+        <div id="huClock" class="hu-clock">--:--:--</div>
+        <div id="tvTicker" class="tv-ticker"><span id="tvTickerTrack" class="tv-ticker-track"></span></div>
+
+        <!-- Csatornaváltó lista (VISSZA gomb): a lejátszó bal oldalán, teljes képernyőben is látszik -->
+        <div id="channelList" class="channel-list" role="listbox" aria-label="Csatornaváltó">
+            <div id="channelListRows" class="channel-list-rows"></div>
+            <div class="channel-list-hint">▲▼ választás &nbsp;·&nbsp; ▶ műsor &nbsp;·&nbsp; ◀ vissza a listához &nbsp;·&nbsp; OK: váltás &nbsp;·&nbsp; VISSZA: bezár</div>
+        </div>
+        <div id="channelEpg" class="channel-epg">
+            <div id="channelEpgHead" class="ce-head"></div>
+            <div id="channelEpgRows" class="ce-rows"></div>
+        </div>
+    </div>
+
+    <div class="info-bar" id="mainInfoBar">
+        <div class="info-top-row">
+            <div class="info-left">
+                <div class="badge-live">Élő adás</div>
+                <div style="display: flex; align-items: center;">
+                    <span class="show-title" id="lblShow">Betöltés...</span>
+                    <span class="time-info" id="lblTime">--:--</span>
+                </div>
+            </div>
+            <div class="controls-right">
+                <button class="exit-btn" onclick="exitApp()">EXIT</button>
+                <button class="icon-btn" onclick="toggleNativeFullscreen()" aria-label="Teljes Képernyő">
+                    <img src="https://cinemastergroup.github.io/online-tv/logo/teljes_kepernyo-button.jpg" alt="Teljes Képernyő">
+                </button>
+            </div>
+        </div>
+
+        <div class="channel-selector" id="channelButtonsContainer">
+            <button class="channel-btn active" onclick="switchChannel('cinemaster')" aria-label="CineMaster">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/cinemaster-button.jpg" alt="CineMaster">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('cinemaster2')" aria-label="CineMaster 2">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/cinemaster2-button.jpg" alt="CineMaster 2">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('cinemaster4k')" aria-label="CineMaster+4K">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/cinemaster+4k-button.jpg" alt="CineMaster+4K">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('retrotv')" aria-label="RetroTV">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/retrotv-button.jpg" alt="RetroTV">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('besthits')" aria-label="Best Hits TV">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/besthits-button.jpg" alt="Best Hits TV">
+            </button>
+            <button class="channel-btn" onclick="switchChannel('vivatv')" aria-label="VIVA TV">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/vivatv-button.jpg" alt="VIVA TV">
+            </button>
+            <button class="icon-btn" onclick="toggleEpg(true)" aria-label="Műsorújság (EPG)">
+                <img src="https://cinemastergroup.github.io/online-tv/logo/musorujsag-button.jpg" alt="Műsorújság (EPG)">
+            </button>
+        </div>
+    </div>
+
+    <div id="epgModalOverlay" class="epg-modal-overlay" onclick="toggleEpg(false)">
+        <div class="epg-modal" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3 id="epgModalTitle" style="margin:0; font-size:24px; color:white;">Műsorújság</h3>
+                <button id="epgCloseBtn" onclick="toggleEpg(false)" style="background: var(--accent-color); color:white; border:none; padding:10px 22px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:16px;">Bezárás ✕</button>
+            </div>
+            <div id="epgRowsContainer" style="overflow-y:auto; flex-grow:1;"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- VK hivatalos videólejátszó API: ezzel tudjuk a vkvideo-s iframe hangját bekapcsolni -->
+<script src="https://vk.com/js/api/videoplayer.js"></script>
+
+<script>function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+var pageWrapper = document.getElementById('pageWrapper');
+var container = document.getElementById('mainTvContainer');
+var overlay = document.getElementById('noStreamOverlay');
+var watermark = document.getElementById('tvWatermark');
+var ratingImg = document.getElementById('tvRating');
+var lblShow = document.getElementById('lblShow');
+var lblTime = document.getElementById('lblTime');
+var epgModalOverlay = document.getElementById('epgModalOverlay');
+var epgRowsContainer = document.getElementById('epgRowsContainer');
+var epgModalTitle = document.getElementById('epgModalTitle');
+var epgCloseBtn = document.getElementById('epgCloseBtn');
+var showNotifier = document.getElementById('showNotifier');
+var notifierTitle = document.getElementById('notifierTitle');
+var notifierLiveText = document.getElementById('notifierLiveText');
+var CHANNEL_NOTIFIER_COLORS = {
+  cinemaster: '#cf0202',
+  cinemaster2: '#29ba30',
+  cinemaster4k: '#00bfff',
+  retrotv: '#f58d05',
+  besthits: '#07cee8',
+  vivatv: '#1f4eb4'
+};
+var vid = document.getElementById('tvEngine');
+var archiveIframe = document.getElementById('archiveEngine');
+var huClock = document.getElementById('huClock');
+var activeChannel = 'cinemaster';
+var lastRenderedUrl = '';
+var currentLogoConfig = null;
+var currentRatingConfig = null;
+var currentTrackRatio = "";
+var isEpgOpen = false;
+var userUnlocked = false;
+var isIframeLoaded = false;
+var forceBlackoutActive = false;
+var endTimerNext = null;
+var endTimerBlackout = null;
+var blackoutTimer = null;
+var overlayWanted = true;
+var currentTrackKey = '';
+var lastVideoKey = '';
+var engineRunning = false;
+var engineRerun = false;
+var tickerBar = document.getElementById('tvTicker');
+var tickerTrack = document.getElementById('tvTickerTrack');
+var TICKER_HEIGHT_PX = 50;
+var TICKER_BOTTOM_PERCENT = 5.5;
+var TICKER_GAP_FROM_RATING_PX = 450;
+var TICKER_SPEED_PX_PER_SEC = 110;
+var TICKER_SEPARATOR = ' • ';
+var tickerEntries = [];
+var currentTickerText = '';
+var lastRatingGeometry = null;
+function positionTicker() {
+  if (currentRatingConfig && ratingImg.style.display === 'block') {
+    var containerRect = container.getBoundingClientRect();
+    var ratingRect = ratingImg.getBoundingClientRect();
+    if (ratingRect.width > 0 && ratingRect.height > 0) {
+      var ratingCenterY = ratingRect.top - containerRect.top + ratingRect.height / 2;
+      var barTopPx = ratingCenterY - TICKER_HEIGHT_PX / 2;
+      var barLeftPx = ratingRect.right - containerRect.left + TICKER_GAP_FROM_RATING_PX;
+      tickerBar.style.top = barTopPx + 'px';
+      tickerBar.style.bottom = 'auto';
+      tickerBar.style.left = barLeftPx + 'px';
+      tickerBar.style.width = `calc(100% - ${barLeftPx}px)`;
+      tickerBar.style.height = TICKER_HEIGHT_PX + 'px';
+      tickerBar.style.lineHeight = TICKER_HEIGHT_PX + 'px';
+      tickerBar.style.fontSize = Math.round(TICKER_HEIGHT_PX * 0.56) + 'px';
+      return;
+    }
+  }
+  tickerBar.style.top = 'auto';
+  tickerBar.style.bottom = TICKER_BOTTOM_PERCENT + '%';
+  tickerBar.style.left = '0px';
+  tickerBar.style.width = '100%';
+  tickerBar.style.height = TICKER_HEIGHT_PX + 'px';
+  tickerBar.style.lineHeight = TICKER_HEIGHT_PX + 'px';
+  tickerBar.style.fontSize = Math.round(TICKER_HEIGHT_PX * 0.56) + 'px';
+}
+function restartTickerAnimation() {
+  if (!currentTickerText) return;
+  var distancePx = tickerTrack.scrollWidth;
+  var durationSec = Math.max(5, distancePx / TICKER_SPEED_PX_PER_SEC);
+  tickerTrack.style.animation = 'none';
+  void tickerTrack.offsetWidth;
+  tickerTrack.style.animation = `tickerScroll ${durationSec}s linear infinite`;
+}
+function applyTickerText(text) {
+  currentTickerText = text;
+  if (!text) {
+    tickerBar.style.display = 'none';
+    tickerTrack.textContent = '';
+    tickerTrack.style.animation = 'none';
+    return;
+  }
+  tickerTrack.textContent = text;
+  tickerBar.style.display = 'block';
+  positionTicker();
+  restartTickerAnimation();
+}
+function evaluateTicker() {
+  var now = new Date();
+  var activeTexts = tickerEntries.filter(e => e && e.text && e.start && e.end && now >= parseLocalISO(e.start) && now < parseLocalISO(e.end)).map(e => String(e.text).trim());
+  var text = activeTexts.join(TICKER_SEPARATOR);
+  if (text !== currentTickerText) {
+    applyTickerText(text);
+  }
+}
+function loadTickerConfig() {
+  return _loadTickerConfig.apply(this, arguments);
+}
+function _loadTickerConfig() {
+  _loadTickerConfig = _asyncToGenerator(_regenerator().m(function _callee() {
+    var channelAtRequest, response, data, _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          channelAtRequest = activeChannel;
+          _context.p = 1;
+          _context.n = 2;
+          return fetch(`${channelAtRequest}_ticker.json?t=${new Date().getTime()}`);
+        case 2:
+          response = _context.v;
+          if (!(channelAtRequest !== activeChannel)) {
+            _context.n = 3;
+            break;
+          }
+          return _context.a(2);
+        case 3:
+          if (!response.ok) {
+            _context.n = 5;
+            break;
+          }
+          _context.n = 4;
+          return response.json();
+        case 4:
+          data = _context.v;
+          tickerEntries = data && Array.isArray(data.ticker) ? data.ticker : [];
+          _context.n = 6;
+          break;
+        case 5:
+          tickerEntries = [];
+        case 6:
+          _context.n = 9;
+          break;
+        case 7:
+          _context.p = 7;
+          _t = _context.v;
+          if (!(channelAtRequest !== activeChannel)) {
+            _context.n = 8;
+            break;
+          }
+          return _context.a(2);
+        case 8:
+          tickerEntries = [];
+        case 9:
+          evaluateTicker();
+        case 10:
+          return _context.a(2);
+      }
+    }, _callee, null, [[1, 7]]);
+  }));
+  return _loadTickerConfig.apply(this, arguments);
+}
+function initTicker() {
+  return _initTicker.apply(this, arguments);
+}
+function _initTicker() {
+  _initTicker = _asyncToGenerator(_regenerator().m(function _callee2() {
+    var r, c, _t2;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
+        case 0:
+          _context2.p = 0;
+          _context2.n = 1;
+          return fetch(`korhatar_12.json?t=${new Date().getTime()}`);
+        case 1:
+          r = _context2.v;
+          if (!r.ok) {
+            _context2.n = 3;
+            break;
+          }
+          _context2.n = 2;
+          return r.json();
+        case 2:
+          c = _context2.v;
+          if (c.logo && !lastRatingGeometry) {
+            lastRatingGeometry = c.logo;
+          }
+        case 3:
+          _context2.n = 5;
+          break;
+        case 4:
+          _context2.p = 4;
+          _t2 = _context2.v;
+        case 5:
+          positionTicker();
+          loadTickerConfig();
+        case 6:
+          return _context2.a(2);
+      }
+    }, _callee2, null, [[0, 4]]);
+  }));
+  return _initTicker.apply(this, arguments);
+}
+window.addEventListener('resize', () => setTimeout(() => {
+  positionTicker();
+  restartTickerAnimation();
+}, 120));
+document.addEventListener('fullscreenchange', () => setTimeout(() => {
+  positionTicker();
+  restartTickerAnimation();
+}, 200));
+function startTvWithAudio(e) {
+  e.stopPropagation();
+  userUnlocked = true;
+  document.getElementById('unlockOverlay').style.display = 'none';
+  vid.muted = false;
+  vid.volume = 1.0;
+  vid.play().catch(() => {});
+  runTvEngine();
+  var activeBtn = document.querySelector('#channelButtonsContainer .channel-btn.active');
+  if (activeBtn) activeBtn.focus();
+}
+vid.onended = function () {
+  lastRenderedUrl = '';
+  isIframeLoaded = false;
+  triggerBlackoutIncert();
+  runTvEngine();
+};
+function parseLocalISO(isoStr) {
+  var clean = isoStr.replace('Z', '').split('+')[0];
+  var parts = clean.split(/[-T:]/);
+  return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parseInt(parts[3]), parseInt(parts[4]), parseInt(parts[5]) || 0);
+}
+function updateFontSizes() {
+  var baseWidth = container.clientWidth;
+  var computedFontSize = Math.max(18, baseWidth * 0.0165);
+  var textEls = document.querySelectorAll('.notifier-live-text, .notifier-title');
+  textEls.forEach(el => {
+    if (el) el.style.fontSize = computedFontSize + 'px';
+  });
+  var clockFontSize = Math.max(14, baseWidth * 0.015);
+  huClock.style.fontSize = clockFontSize + 'px';
+}
+function toggleEpg(show) {
+  isEpgOpen = show;
+  if (show) {
+    epgModalTitle.innerText = "Műsorújság";
+    epgModalOverlay.classList.add('active');
+    setTimeout(() => {
+      epgCloseBtn.focus();
+    }, 0);
+  } else {
+    epgModalOverlay.classList.remove('active');
+  }
+}
+function toggleNativeFullscreen() {
+  if (!document.fullscreenElement) {
+    container.requestFullscreen().then(() => setTimeout(updateLayersScale, 100)).catch(err => console.log(err));
+  } else {
+    document.exitFullscreen();
+  }
+}
+function exitApp() {
+  location.reload();
+}
+document.addEventListener('fullscreenchange', () => {
+  setTimeout(() => {
+    updateLayersScale();
+    updateFontSizes();
+  }, 100);
+});
+function getNavigableButtons() {
+  return Array.from(document.querySelectorAll('#channelButtonsContainer button'));
+}
+function focusAdjacentButton(direction) {
+  var buttons = getNavigableButtons();
+  if (buttons.length === 0) return;
+  var currentIndex = buttons.indexOf(document.activeElement);
+  var nextIndex;
+  if (currentIndex === -1) {
+    var activeBtn = document.querySelector('#channelButtonsContainer .channel-btn.active');
+    nextIndex = activeBtn ? buttons.indexOf(activeBtn) : 0;
+  } else {
+    nextIndex = currentIndex + direction;
+  }
+  if (nextIndex < 0) nextIndex = 0;
+  if (nextIndex >= buttons.length) nextIndex = buttons.length - 1;
+  buttons[nextIndex].focus();
+}
+var CHANNEL_LIST_AUTOHIDE_MS = 10000;
+var CHANNEL_LIST_BACK_TRAP = true;
+var channelListEl = document.getElementById('channelList');
+var channelListRows = document.getElementById('channelListRows');
+var isChannelListOpen = false;
+var channelListItems = [];
+var channelListIndex = 0;
+var channelListSchedules = {};
+var channelListLastFetch = 0;
+var channelListHideTimer = null;
+var channelListRefreshTimer = null;
+var lastBackPressAt = 0;
+function readChannelsFromButtons() {
+  return Array.from(document.querySelectorAll('#channelButtonsContainer .channel-btn')).map(btn => {
+    var m = (btn.getAttribute('onclick') || '').match(/switchChannel\('([^']+)'\)/);
+    var img = btn.querySelector('img');
+    return m ? {
+      id: m[1],
+      name: btn.getAttribute('aria-label') || m[1],
+      logo: img ? img.src : ''
+    } : null;
+  }).filter(Boolean);
+}
+function ymdLocal(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function loadChannelListSchedules(_x) {
+  return _loadChannelListSchedules.apply(this, arguments);
+}
+function _loadChannelListSchedules() {
+  _loadChannelListSchedules = _asyncToGenerator(_regenerator().m(function _callee5(channels) {
+    var now, dates;
+    return _regenerator().w(function (_context5) {
+      while (1) switch (_context5.n) {
+        case 0:
+          now = new Date();
+          dates = [new Date(now.getTime() - 24 * 60 * 60 * 1000), now].map(ymdLocal);
+          _context5.n = 1;
+          return Promise.all(channels.map(function () {
+            var _ref = _asyncToGenerator(_regenerator().m(function _callee4(ch) {
+              var parts;
+              return _regenerator().w(function (_context4) {
+                while (1) switch (_context4.n) {
+                  case 0:
+                    _context4.n = 1;
+                    return Promise.all(dates.map(function () {
+                      var _ref2 = _asyncToGenerator(_regenerator().m(function _callee3(ds) {
+                        var r, d, _t3;
+                        return _regenerator().w(function (_context3) {
+                          while (1) switch (_context3.p = _context3.n) {
+                            case 0:
+                              _context3.p = 0;
+                              _context3.n = 1;
+                              return fetch(`${ch.id}_schedule_${ds}.json?t=${new Date().getTime()}`);
+                            case 1:
+                              r = _context3.v;
+                              if (!r.ok) {
+                                _context3.n = 3;
+                                break;
+                              }
+                              _context3.n = 2;
+                              return r.json();
+                            case 2:
+                              d = _context3.v;
+                              if (!(d && Array.isArray(d.schedule))) {
+                                _context3.n = 3;
+                                break;
+                              }
+                              return _context3.a(2, d.schedule);
+                            case 3:
+                              _context3.n = 5;
+                              break;
+                            case 4:
+                              _context3.p = 4;
+                              _t3 = _context3.v;
+                            case 5:
+                              return _context3.a(2, []);
+                          }
+                        }, _callee3, null, [[0, 4]]);
+                      }));
+                      return function (_x4) {
+                        return _ref2.apply(this, arguments);
+                      };
+                    }()));
+                  case 1:
+                    parts = _context4.v;
+                    channelListSchedules[ch.id] = [].concat(...parts).filter(t => t && t.start && t.duration).sort((a, b) => parseLocalISO(a.start) - parseLocalISO(b.start));
+                  case 2:
+                    return _context4.a(2);
+                }
+              }, _callee4);
+            }));
+            return function (_x3) {
+              return _ref.apply(this, arguments);
+            };
+          }()));
+        case 1:
+          channelListLastFetch = Date.now();
+        case 2:
+          return _context5.a(2);
+      }
+    }, _callee5);
+  }));
+  return _loadChannelListSchedules.apply(this, arguments);
+}
+function isPromoTitle(title) {
+  return String(title).toLowerCase().includes('ajánló');
+}
+function getChannelNowInfo(chId) {
+  var list = channelListSchedules[chId] || [];
+  var now = new Date();
+  for (var i = 0; i < list.length; i++) {
+    var s = parseLocalISO(list[i].start);
+    var e = new Date(s.getTime() + list[i].duration * 1000);
+    if (now >= s && now < e) {
+      var label = list[i].title;
+      if (isPromoTitle(label)) {
+        var next = list.slice(i + 1).find(t => !isPromoTitle(t.title));
+        label = next ? 'Következik: ' + next.title : 'Ajánló';
+      }
+      return {
+        label: label,
+        progress: Math.min(1, Math.max(0, (now - s) / (e - s)))
+      };
+    }
+  }
+  return null;
+}
+function fullscreenRowLabel() {
+  return document.fullscreenElement ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő';
+}
+function buildChannelListRows() {
+  channelListRows.innerHTML = '';
+  channelListItems.forEach((item, idx) => {
+    var row = document.createElement('div');
+    row.className = 'cl-row' + (item.action ? ' cl-action' : '');
+    row.setAttribute('role', 'option');
+    var num = document.createElement('div');
+    num.className = 'cl-num';
+    var numText = document.createElement('span');
+    numText.textContent = item.action ? '⛶' : String(idx + 1);
+    num.appendChild(numText);
+    if (!item.action) {
+      var bar = document.createElement('div');
+      bar.className = 'cl-bar';
+      bar.appendChild(document.createElement('i'));
+      num.appendChild(bar);
+    }
+    var text = document.createElement('div');
+    text.className = 'cl-text';
+    var name = document.createElement('div');
+    name.className = 'cl-name';
+    var title = document.createElement('div');
+    title.className = 'cl-title';
+    if (item.action) {
+      name.textContent = fullscreenRowLabel();
+    } else {
+      name.textContent = item.name;
+      title.textContent = 'Betöltés...';
+    }
+    text.appendChild(name);
+    text.appendChild(title);
+    row.appendChild(num);
+    row.appendChild(text);
+    if (item.logo) {
+      var img = document.createElement('img');
+      img.className = 'cl-logo';
+      img.src = item.logo;
+      img.alt = '';
+      row.appendChild(img);
+    }
+    row.addEventListener('mousemove', () => {
+      resetChannelListAutoHide();
+      if (channelListIndex !== idx) setChannelListIndex(idx, false);
+    });
+    row.addEventListener('click', e => {
+      e.stopPropagation();
+      activateChannelListItem(idx);
+    });
+    channelListRows.appendChild(row);
+  });
+  setChannelListIndex(channelListIndex, true);
+}
+function setChannelListIndex(i, scroll) {
+  var changed = channelListIndex !== i;
+  channelListIndex = i;
+  if (changed && channelEpgOpen) renderChannelEpg();
+  Array.from(channelListRows.children).forEach((row, idx) => row.classList.toggle('selected', idx === i));
+  if (scroll) {
+    var row = channelListRows.children[i];
+    if (row) {
+      var top = row.offsetTop;
+      var bottom = top + row.offsetHeight;
+      if (top < channelListRows.scrollTop) {
+        channelListRows.scrollTop = top;
+      } else if (bottom > channelListRows.scrollTop + channelListRows.clientHeight) {
+        channelListRows.scrollTop = bottom - channelListRows.clientHeight;
+      }
+    }
+  }
+}
+function refreshChannelListInfo() {
+  channelListItems.forEach((item, idx) => {
+    var row = channelListRows.children[idx];
+    if (!row) return;
+    if (item.action) {
+      row.querySelector('.cl-name').textContent = fullscreenRowLabel();
+      return;
+    }
+    var info = getChannelNowInfo(item.id);
+    row.querySelector('.cl-title').textContent = info ? info.label : 'Nincs adás';
+    row.querySelector('.cl-bar i').style.width = info ? Math.round(info.progress * 100) + '%' : '0%';
+  });
+}
+function sizeChannelList() {
+  var h = container.clientHeight || 600;
+  var rowH = Math.max(54, Math.min(110, Math.floor(h / (channelListItems.length + 1.6))));
+  channelListEl.style.setProperty('--cl-row-h', rowH + 'px');
+  channelEpgEl.style.setProperty('--cl-row-h', rowH + 'px');
+}
+function resetChannelListAutoHide() {
+  clearTimeout(channelListHideTimer);
+  if (CHANNEL_LIST_AUTOHIDE_MS > 0) {
+    channelListHideTimer = setTimeout(closeChannelList, CHANNEL_LIST_AUTOHIDE_MS);
+  }
+}
+function openChannelList() {
+  return _openChannelList.apply(this, arguments);
+}
+function _openChannelList() {
+  _openChannelList = _asyncToGenerator(_regenerator().m(function _callee6() {
+    var channels;
+    return _regenerator().w(function (_context6) {
+      while (1) switch (_context6.n) {
+        case 0:
+          if (!(!userUnlocked || isChannelListOpen)) {
+            _context6.n = 1;
+            break;
+          }
+          return _context6.a(2);
+        case 1:
+          channels = readChannelsFromButtons();
+          channelListItems = channels.slice();
+          channelListItems.push({
+            action: 'fullscreen'
+          });
+          channelListIndex = Math.max(0, channels.findIndex(c => c.id === activeChannel));
+          isChannelListOpen = true;
+          channelListEl.classList.add('open');
+          sizeChannelList();
+          buildChannelListRows();
+          resetChannelListAutoHide();
+          clearInterval(channelListRefreshTimer);
+          channelListRefreshTimer = setInterval(() => {
+            if (!isChannelListOpen) return;
+            if (Date.now() - channelListLastFetch > 60000) {
+              loadChannelListSchedules(channels).then(() => {
+                if (isChannelListOpen) refreshChannelListInfo();
+              });
+            } else {
+              refreshChannelListInfo();
+            }
+          }, 5000);
+          _context6.n = 2;
+          return loadChannelListSchedules(channels);
+        case 2:
+          if (isChannelListOpen) refreshChannelListInfo();
+        case 3:
+          return _context6.a(2);
+      }
+    }, _callee6);
+  }));
+  return _openChannelList.apply(this, arguments);
+}
+function closeChannelList() {
+  closeChannelEpg();
+  isChannelListOpen = false;
+  channelListEl.classList.remove('open');
+  clearTimeout(channelListHideTimer);
+  clearInterval(channelListRefreshTimer);
+}
+function activateChannelListItem(idx) {
+  var item = channelListItems[idx];
+  if (!item) return;
+  closeChannelList();
+  [100, 1500, 4000].forEach(t => setTimeout(reclaimKeyboardFocus, t));
+  if (item.action === 'fullscreen') {
+    toggleNativeFullscreen();
+    return;
+  }
+  switchChannel(item.id);
+}
+function moveChannelListSelection(step) {
+  var n = channelListItems.length;
+  if (n === 0) return;
+  setChannelListIndex((channelListIndex + step + n) % n, true);
+}
+var channelEpgEl = document.getElementById('channelEpg');
+var channelEpgHead = document.getElementById('channelEpgHead');
+var channelEpgRows = document.getElementById('channelEpgRows');
+var channelEpgOpen = false;
+var channelEpgFocus = false;
+var channelEpgSel = 0;
+var channelEpgToken = 0;
+var channelEpgCache = {};
+function loadChannelEpg(_x2) {
+  return _loadChannelEpg.apply(this, arguments);
+}
+function _loadChannelEpg() {
+  _loadChannelEpg = _asyncToGenerator(_regenerator().m(function _callee8(chId) {
+    var c, base, parts, now, items;
+    return _regenerator().w(function (_context8) {
+      while (1) switch (_context8.n) {
+        case 0:
+          c = channelEpgCache[chId];
+          if (!(c && Date.now() - c.t < 60000)) {
+            _context8.n = 1;
+            break;
+          }
+          return _context8.a(2, c.items);
+        case 1:
+          base = new Date().getTime() - 24 * 60 * 60 * 1000;
+          _context8.n = 2;
+          return Promise.all(Array.from({
+            length: 7
+          }, function () {
+            var _ref3 = _asyncToGenerator(_regenerator().m(function _callee7(_, i) {
+              var r, d, _t4;
+              return _regenerator().w(function (_context7) {
+                while (1) switch (_context7.p = _context7.n) {
+                  case 0:
+                    _context7.p = 0;
+                    _context7.n = 1;
+                    return fetch(`${chId}_schedule_${ymdLocal(new Date(base + i * 24 * 60 * 60 * 1000))}.json?t=${new Date().getTime()}`);
+                  case 1:
+                    r = _context7.v;
+                    if (!r.ok) {
+                      _context7.n = 3;
+                      break;
+                    }
+                    _context7.n = 2;
+                    return r.json();
+                  case 2:
+                    d = _context7.v;
+                    if (!(d && Array.isArray(d.schedule))) {
+                      _context7.n = 3;
+                      break;
+                    }
+                    return _context7.a(2, d.schedule);
+                  case 3:
+                    _context7.n = 5;
+                    break;
+                  case 4:
+                    _context7.p = 4;
+                    _t4 = _context7.v;
+                  case 5:
+                    return _context7.a(2, []);
+                }
+              }, _callee7, null, [[0, 4]]);
+            }));
+            return function (_x5, _x6) {
+              return _ref3.apply(this, arguments);
+            };
+          }()));
+        case 2:
+          parts = _context8.v;
+          now = new Date();
+          items = [].concat(...parts).filter(t => t && t.start && t.duration && !isPromoTitle(t.title) && new Date(parseLocalISO(t.start).getTime() + t.duration * 1000) >= now).sort((a, b) => parseLocalISO(a.start) - parseLocalISO(b.start));
+          channelEpgCache[chId] = {
+            t: Date.now(),
+            items: items
+          };
+          return _context8.a(2, items);
+      }
+    }, _callee8);
+  }));
+  return _loadChannelEpg.apply(this, arguments);
+}
+function renderChannelEpg() {
+  return _renderChannelEpg.apply(this, arguments);
+}
+function _renderChannelEpg() {
+  _renderChannelEpg = _asyncToGenerator(_regenerator().m(function _callee9() {
+    var item, token, items, empty, now;
+    return _regenerator().w(function (_context9) {
+      while (1) switch (_context9.n) {
+        case 0:
+          item = channelListItems[channelListIndex];
+          if (!(!channelEpgOpen || !item || item.action)) {
+            _context9.n = 1;
+            break;
+          }
+          channelEpgEl.classList.remove('open');
+          return _context9.a(2);
+        case 1:
+          channelEpgEl.classList.add('open');
+          channelEpgHead.textContent = item.name + ' – műsorújság';
+          channelEpgRows.textContent = '';
+          token = ++channelEpgToken;
+          _context9.n = 2;
+          return loadChannelEpg(item.id);
+        case 2:
+          items = _context9.v;
+          if (!(token !== channelEpgToken || !channelEpgOpen)) {
+            _context9.n = 3;
+            break;
+          }
+          return _context9.a(2);
+        case 3:
+          channelEpgRows.textContent = '';
+          if (!(items.length === 0)) {
+            _context9.n = 4;
+            break;
+          }
+          empty = document.createElement('div');
+          empty.className = 'ce-row';
+          empty.textContent = 'Nincs elérhető műsor';
+          channelEpgRows.appendChild(empty);
+          return _context9.a(2);
+        case 4:
+          now = new Date();
+          items.forEach(t => {
+            var s = parseLocalISO(t.start);
+            var row = document.createElement('div');
+            row.className = 'ce-row' + (s <= now ? ' now' : '');
+            var time = document.createElement('div');
+            time.className = 'ce-time';
+            time.textContent = s.toLocaleDateString('hu-HU', {
+              month: 'short',
+              day: 'numeric',
+              weekday: 'short'
+            }) + ' ' + String(s.getHours()).padStart(2, '0') + ':' + String(s.getMinutes()).padStart(2, '0');
+            var title = document.createElement('div');
+            title.className = 'ce-title';
+            title.textContent = t.title;
+            row.appendChild(time);
+            row.appendChild(title);
+            channelEpgRows.appendChild(row);
+          });
+          channelEpgRows.scrollTop = 0;
+          if (channelEpgFocus) setChannelEpgSel(0);
+        case 5:
+          return _context9.a(2);
+      }
+    }, _callee9);
+  }));
+  return _renderChannelEpg.apply(this, arguments);
+}
+function setChannelEpgSel(i) {
+  var rows = Array.from(channelEpgRows.querySelectorAll('.ce-row'));
+  if (rows.length === 0) return;
+  channelEpgSel = Math.max(0, Math.min(rows.length - 1, i));
+  rows.forEach((r, idx) => r.classList.toggle('sel', idx === channelEpgSel));
+  var row = rows[channelEpgSel];
+  var top = row.offsetTop,
+    bottom = top + row.offsetHeight;
+  if (top < channelEpgRows.scrollTop) {
+    channelEpgRows.scrollTop = top;
+  } else if (bottom > channelEpgRows.scrollTop + channelEpgRows.clientHeight) {
+    channelEpgRows.scrollTop = bottom - channelEpgRows.clientHeight;
+  }
+}
+function openChannelEpg() {
+  var item = channelListItems[channelListIndex];
+  if (!item || item.action) return;
+  channelEpgOpen = true;
+  channelEpgFocus = true;
+  channelListEl.classList.add('unfocused');
+  renderChannelEpg();
+}
+function closeChannelEpg() {
+  channelEpgOpen = false;
+  channelEpgFocus = false;
+  channelListEl.classList.remove('unfocused');
+  channelEpgToken++;
+  channelEpgEl.classList.remove('open');
+}
+function handleChannelListKey(e) {
+  resetChannelListAutoHide();
+  if (channelEpgFocus) {
+    if (e.key === 'ArrowDown' || e.keyCode === 40) {
+      e.preventDefault();
+      setChannelEpgSel(channelEpgSel + 1);
+      return true;
+    }
+    if (e.key === 'ArrowUp' || e.keyCode === 38) {
+      e.preventDefault();
+      setChannelEpgSel(channelEpgSel - 1);
+      return true;
+    }
+    if (e.key === 'ArrowLeft' || e.keyCode === 37) {
+      e.preventDefault();
+      closeChannelEpg();
+      return true;
+    }
+    if (e.key === 'ArrowRight' || e.keyCode === 39) {
+      e.preventDefault();
+      return true;
+    }
+    if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) {
+      e.preventDefault();
+      activateChannelListItem(channelListIndex);
+      return true;
+    }
+    return false;
+  }
+  if (e.key === 'ArrowDown' || e.keyCode === 40) {
+    e.preventDefault();
+    moveChannelListSelection(1);
+    return true;
+  }
+  if (e.key === 'ArrowUp' || e.keyCode === 38) {
+    e.preventDefault();
+    moveChannelListSelection(-1);
+    return true;
+  }
+  if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) {
+    e.preventDefault();
+    activateChannelListItem(channelListIndex);
+    return true;
+  }
+  if (e.key === 'ArrowRight' || e.keyCode === 39) {
+    e.preventDefault();
+    openChannelEpg();
+    return true;
+  }
+  if (e.key === 'ArrowLeft' || e.keyCode === 37) {
+    e.preventDefault();
+    closeChannelEpg();
+    return true;
+  }
+  return false;
+}
+function handleBackPress() {
+  var t = Date.now();
+  if (t - lastBackPressAt < 350) return;
+  lastBackPressAt = t;
+  if (isChannelListOpen) {
+    closeChannelList();
+    return;
+  }
+  if (isEpgOpen) {
+    toggleEpg(false);
+    return;
+  }
+  openChannelList();
+}
+function reclaimKeyboardFocus() {
+  var a = document.activeElement;
+  if (a && a.tagName === 'IFRAME') {
+    try {
+      a.blur();
+    } catch (e) {}
+  }
+  try {
+    window.focus();
+  } catch (e) {}
+}
+document.addEventListener('click', e => {
+  if (isChannelListOpen && !channelListEl.contains(e.target) && !channelEpgEl.contains(e.target)) {
+    closeChannelList();
+  }
+});
+window.addEventListener('resize', () => {
+  if (isChannelListOpen) sizeChannelList();
+});
+document.addEventListener('fullscreenchange', () => {
+  setTimeout(() => {
+    if (isChannelListOpen) {
+      sizeChannelList();
+      refreshChannelListInfo();
+    }
+  }, 150);
+});
+window.addEventListener('DOMContentLoaded', () => {
+  if (!CHANNEL_LIST_BACK_TRAP) return;
+  try {
+    history.pushState({
+      channelListTrap: true
+    }, '');
+  } catch (e) {}
+  window.addEventListener('popstate', () => {
+    try {
+      history.pushState({
+        channelListTrap: true
+      }, '');
+    } catch (e) {}
+    handleBackPress();
+  });
+});
+window.addEventListener('keydown', function (e) {
+  var isBackKey = e.keyCode === 27 || e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 8 || e.key === 'GoBack' || e.key === 'BrowserBack';
+  var isColorKey = [403, 404, 405, 406, 183, 184, 185, 186].indexOf(e.keyCode) !== -1 || ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'ProgRed', 'ProgGreen', 'ProgYellow', 'ProgBlue'].indexOf(e.key) !== -1;
+  if (isColorKey) {
+    e.preventDefault();
+    handleBackPress();
+    return;
+  }
+  if (isBackKey) {
+    e.preventDefault();
+    handleBackPress();
+    return;
+  }
+  if (isChannelListOpen && handleChannelListKey(e)) return;
+  if (isEpgOpen) return;
+  if (e.key === 'ArrowRight' || e.keyCode === 39) {
+    e.preventDefault();
+    focusAdjacentButton(1);
+  } else if (e.key === 'ArrowLeft' || e.keyCode === 37) {
+    e.preventDefault();
+    focusAdjacentButton(-1);
+  }
+});
+function updateLayersScale() {
+  if (currentLogoConfig && currentLogoConfig.url) {
+    var finalSizePx = container.clientWidth * (currentLogoConfig.size / 440);
+    watermark.style.width = finalSizePx + 'px';
+    watermark.style.top = currentLogoConfig.topPercent + '%';
+    var logoLeftPercent = currentLogoConfig.leftPercent;
+    if (currentTrackRatio === '4:3') {
+      if (activeChannel === 'retrotv') {
+        logoLeftPercent = 10.9904013961605584;
+      } else if (activeChannel === 'cinemaster' || activeChannel === 'cinemaster2') {
+        logoLeftPercent = 73.94991273996509;
+      }
+    }
+    watermark.style.left = logoLeftPercent + '%';
+  }
+  if (currentRatingConfig && currentRatingConfig.url) {
+    var _finalSizePx = container.clientWidth * (currentRatingConfig.size / 440);
+    ratingImg.style.width = _finalSizePx + 'px';
+    ratingImg.style.top = currentRatingConfig.topPercent + '%';
+    var ratingLeftPercent = currentRatingConfig.leftPercent;
+    if (currentTrackRatio === '4:3') {
+      ratingLeftPercent = 12.84991273996509;
+    }
+    ratingImg.style.left = ratingLeftPercent + '%';
+  }
+  positionHuClock();
+  positionTicker();
+}
+function positionHuClock() {
+  if (activeChannel !== 'besthits') {
+    huClock.style.display = 'none';
+    return;
+  }
+  huClock.style.display = 'block';
+  var extraOffsetTopPx = -40;
+  var extraOffsetLeftPx = 75;
+  if (currentLogoConfig && currentLogoConfig.url && watermark.style.display === 'block') {
+    var containerRect = container.getBoundingClientRect();
+    var watermarkRect = watermark.getBoundingClientRect();
+    var gapPx = Math.max(6, container.clientWidth * 0.008);
+    var topPx = watermarkRect.bottom - containerRect.top + gapPx + extraOffsetTopPx;
+    var leftPx = watermarkRect.left - containerRect.left + extraOffsetLeftPx;
+    huClock.style.top = topPx + 'px';
+    huClock.style.left = leftPx + 'px';
+  } else {
+    huClock.style.top = '4%';
+    huClock.style.left = '3%';
+  }
+}
+function updateHuClockText() {
+  if (activeChannel !== 'besthits') return;
+  var now = new Date();
+  var timeStr = now.toLocaleTimeString('hu-HU', {
+    timeZone: 'Europe/Budapest',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  huClock.innerText = timeStr;
+}
+window.addEventListener('resize', () => setTimeout(() => {
+  updateLayersScale();
+  updateFontSizes();
+}, 50));
+function triggerBlackoutIncert() {
+  forceBlackoutActive = true;
+  overlay.style.display = 'flex';
+  clearTimeout(blackoutTimer);
+  blackoutTimer = setTimeout(() => {
+    forceBlackoutActive = false;
+    if (!overlayWanted) {
+      overlay.style.display = 'none';
+    }
+  }, 2500);
+}
+var vkMask = document.getElementById('vkMask');
+var VK_MASK_AFTER_START_MS = 3000;
+var VK_MASK_MAX_MS = 12000;
+var vkMaskRevealTimer = null;
+var vkMaskMaxTimer = null;
+function hideVkMask() {
+  clearTimeout(vkMaskRevealTimer);
+  clearTimeout(vkMaskMaxTimer);
+  vkMask.style.display = 'none';
+}
+function showVkMask() {
+  hideVkMask();
+  vkMask.style.display = 'block';
+  vkMaskMaxTimer = setTimeout(hideVkMask, VK_MASK_MAX_MS);
+}
+function forceVkUnmute(frame) {
+  if (typeof VK === 'undefined' || !VK.VideoPlayer) return;
+  try {
+    var player = VK.VideoPlayer(frame);
+    var unmute = () => {
+      try {
+        player.unmute();
+      } catch (e) {}
+      try {
+        player.setVolume(1);
+      } catch (e) {}
+    };
+    var playing = false;
+    var revealScheduled = false;
+    var reveal = () => {
+      if (revealScheduled || !frame.isConnected) return;
+      revealScheduled = true;
+      vkMaskRevealTimer = setTimeout(hideVkMask, VK_MASK_AFTER_START_MS);
+    };
+    var markPlaying = () => {
+      playing = true;
+      unmute();
+      reveal();
+    };
+    try {
+      player.on('inited', unmute);
+    } catch (e) {}
+    try {
+      player.on('started', markPlaying);
+    } catch (e) {}
+    try {
+      player.on('resumed', markPlaying);
+    } catch (e) {}
+    try {
+      player.on('timeupdate', () => {
+        playing = true;
+        reveal();
+      });
+    } catch (e) {}
+    [500, 1500, 3000].forEach(ms => setTimeout(unmute, ms));
+    var kick = muted => {
+      if (playing || !frame.isConnected) return;
+      try {
+        if (muted) {
+          player.mute();
+        }
+        player.play();
+      } catch (e) {}
+    };
+    setTimeout(() => kick(false), 2000);
+    setTimeout(() => kick(true), 4500);
+    [7000, 10000].forEach(ms => setTimeout(() => {
+      if (playing) unmute();
+    }, ms));
+  } catch (e) {
+    console.log('VK unmute hiba', e);
+  }
+}
+function switchChannel(channelId) {
+  activeChannel = channelId;
+  lastRenderedUrl = '';
+  isIframeLoaded = false;
+  overlayWanted = true;
+  lastVideoKey = '';
+  currentTrackKey = '';
+  clearTimeout(endTimerNext);
+  clearTimeout(endTimerBlackout);
+  triggerBlackoutIncert();
+  hideVkMask();
+  vid.pause();
+  vid.removeAttribute('src');
+  vid.load();
+  vid.style.display = 'none';
+  var embedFrame = document.getElementById('embedFrame');
+  if (embedFrame) {
+    embedFrame.src = '';
+    embedFrame.style.display = 'none';
+  }
+  archiveIframe.src = '';
+  archiveIframe.style.display = 'none';
+  document.querySelectorAll('.channel-btn').forEach(btn => btn.classList.remove('active'));
+  var clickedBtn = Array.from(document.querySelectorAll('.channel-btn')).find(btn => btn.getAttribute('onclick').includes(channelId));
+  if (clickedBtn) clickedBtn.classList.add('active');
+  updateNotifierColor();
+  positionHuClock();
+  updateHuClockText();
+  tickerEntries = [];
+  applyTickerText('');
+  loadTickerConfig();
+  runTvEngine();
+}
+function updateNotifierColor() {
+  var channelColor = CHANNEL_NOTIFIER_COLORS[activeChannel] || '#ff1744';
+  notifierLiveText.style.color = channelColor;
+  showNotifier.style.borderBottomColor = channelColor;
+}
+function runTvEngine() {
+  return _runTvEngine.apply(this, arguments);
+}
+function _runTvEngine() {
+  _runTvEngine = _asyncToGenerator(_regenerator().m(function _callee0() {
+    return _regenerator().w(function (_context0) {
+      while (1) switch (_context0.p = _context0.n) {
+        case 0:
+          if (!engineRunning) {
+            _context0.n = 1;
+            break;
+          }
+          engineRerun = true;
+          return _context0.a(2);
+        case 1:
+          engineRunning = true;
+          _context0.p = 2;
+          _context0.n = 3;
+          return runTvEngineOnce();
+        case 3:
+          _context0.p = 3;
+          engineRunning = false;
+          if (engineRerun) {
+            engineRerun = false;
+            runTvEngine();
+          }
+          return _context0.f(3);
+        case 4:
+          return _context0.a(2);
+      }
+    }, _callee0, null, [[2,, 3, 4]]);
+  }));
+  return _runTvEngine.apply(this, arguments);
+}
+function runTvEngineOnce() {
+  return _runTvEngineOnce.apply(this, arguments);
+}
+function _runTvEngineOnce() {
+  _runTvEngineOnce = _asyncToGenerator(_regenerator().m(function _callee10() {
+    var channelAtStart, logoResponse, logoConfig, kombináltMűsor, baseDate, formázDátum, scheduleParts, _now, currentTrack, trackStart, trackEnd, trackKey, startHours, startMinutes, endHours, endMinutes, secondsInTrack, ratingResponse, rConfig, isEmbed, msToEnd, embedFrame, targetUrl, finalSrc, vkMatch, separator, _embedFrame, _embedFrame2, _embedFrame3, _t6, _t7, _t8;
+    return _regenerator().w(function (_context10) {
+      while (1) switch (_context10.p = _context10.n) {
+        case 0:
+          if (userUnlocked) {
+            _context10.n = 1;
+            break;
+          }
+          return _context10.a(2);
+        case 1:
+          channelAtStart = activeChannel;
+          _context10.p = 2;
+          _context10.p = 3;
+          _context10.n = 4;
+          return fetch(`${channelAtStart}_logo.json?t=${new Date().getTime()}`);
+        case 4:
+          logoResponse = _context10.v;
+          if (!(channelAtStart !== activeChannel)) {
+            _context10.n = 5;
+            break;
+          }
+          return _context10.a(2);
+        case 5:
+          if (!logoResponse.ok) {
+            _context10.n = 7;
+            break;
+          }
+          _context10.n = 6;
+          return logoResponse.json();
+        case 6:
+          logoConfig = _context10.v;
+          if (logoConfig.logo && logoConfig.logo.url) {
+            currentLogoConfig = logoConfig.logo;
+            watermark.src = logoConfig.logo.url;
+            watermark.style.display = 'block';
+          }
+          _context10.n = 8;
+          break;
+        case 7:
+          watermark.style.display = 'none';
+          currentLogoConfig = null;
+        case 8:
+          _context10.n = 10;
+          break;
+        case 9:
+          _context10.p = 9;
+          _t6 = _context10.v;
+          watermark.style.display = 'none';
+          currentLogoConfig = null;
+        case 10:
+          kombináltMűsor = [];
+          baseDate = new Date(new Date().getTime() - 24 * 60 * 60 * 1000);
+          formázDátum = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          _context10.n = 11;
+          return Promise.all(Array.from({
+            length: 7
+          }, function () {
+            var _ref4 = _asyncToGenerator(_regenerator().m(function _callee1(_, i) {
+              var dátumStr, response, data, _t5;
+              return _regenerator().w(function (_context1) {
+                while (1) switch (_context1.p = _context1.n) {
+                  case 0:
+                    dátumStr = formázDátum(new Date(baseDate.getTime() + i * 24 * 60 * 60 * 1000));
+                    _context1.p = 1;
+                    _context1.n = 2;
+                    return fetch(`${channelAtStart}_schedule_${dátumStr}.json?t=${new Date().getTime()}`);
+                  case 2:
+                    response = _context1.v;
+                    if (!response.ok) {
+                      _context1.n = 4;
+                      break;
+                    }
+                    _context1.n = 3;
+                    return response.json();
+                  case 3:
+                    data = _context1.v;
+                    if (!(data && data.schedule && Array.isArray(data.schedule))) {
+                      _context1.n = 4;
+                      break;
+                    }
+                    return _context1.a(2, data.schedule);
+                  case 4:
+                    _context1.n = 6;
+                    break;
+                  case 5:
+                    _context1.p = 5;
+                    _t5 = _context1.v;
+                    console.log("Schedule hiba");
+                  case 6:
+                    return _context1.a(2, []);
+                }
+              }, _callee1, null, [[1, 5]]);
+            }));
+            return function (_x7, _x8) {
+              return _ref4.apply(this, arguments);
+            };
+          }()));
+        case 11:
+          scheduleParts = _context10.v;
+          if (!(channelAtStart !== activeChannel)) {
+            _context10.n = 12;
+            break;
+          }
+          return _context10.a(2);
+        case 12:
+          kombináltMűsor = [].concat(...scheduleParts);
+          _now = new Date();
+          currentTrack = null;
+          epgRowsContainer.innerHTML = '';
+          kombináltMűsor.forEach(track => {
+            var trackStart = parseLocalISO(track.start);
+            var trackEnd = new Date(trackStart.getTime() + track.duration * 1000);
+            if (trackEnd >= _now && !isPromoTitle(track.title)) {
+              var napInfo = trackStart.toLocaleDateString('hu-HU', {
+                month: 'short',
+                day: 'numeric',
+                weekday: 'short'
+              });
+              var óraPerc = `${String(trackStart.getHours()).padStart(2, '0')}:${String(trackStart.getMinutes()).padStart(2, '0')}`;
+              epgRowsContainer.innerHTML += `
+                    <div style="display:flex; align-items:center; padding:12px; border-bottom:1px solid #1f2633; font-size:18px;">
+                        <div style="color:#ffb300; min-width:140px; font-weight:bold; font-size:15px;">${napInfo} ${óraPerc}</div>
+                        <div style="color:white; font-weight:bold;">${track.title}</div>
+                    </div>`;
+            }
+            if (_now >= trackStart && _now < trackEnd) {
+              currentTrack = track;
+            }
+          });
+          if (!currentTrack) {
+            _context10.n = 26;
+            break;
+          }
+          overlayWanted = false;
+          if (!forceBlackoutActive) {
+            overlay.style.display = 'none';
+          }
+          lblShow.innerText = currentTrack.title;
+          currentTrackRatio = currentTrack.ratio || "";
+          trackStart = parseLocalISO(currentTrack.start);
+          trackEnd = new Date(trackStart.getTime() + currentTrack.duration * 1000);
+          trackKey = currentTrack.start + '|' + currentTrack.url;
+          startHours = String(trackStart.getHours()).padStart(2, '0');
+          startMinutes = String(trackStart.getMinutes()).padStart(2, '0');
+          endHours = String(trackEnd.getHours()).padStart(2, '0');
+          endMinutes = String(trackEnd.getMinutes()).padStart(2, '0');
+          lblTime.innerText = `${startHours}:${startMinutes} - ${endHours}:${endMinutes}`;
+          secondsInTrack = Math.floor((_now.getTime() - trackStart.getTime()) / 1000);
+          if (isNaN(secondsInTrack) || secondsInTrack < 0) {
+            secondsInTrack = 0;
+          }
+          if (!(currentTrack.rating && currentTrack.rating !== "")) {
+            _context10.n = 20;
+            break;
+          }
+          _context10.p = 13;
+          _context10.n = 14;
+          return fetch(`korhatar_${currentTrack.rating}.json?t=${new Date().getTime()}`);
+        case 14:
+          ratingResponse = _context10.v;
+          if (!ratingResponse.ok) {
+            _context10.n = 16;
+            break;
+          }
+          _context10.n = 15;
+          return ratingResponse.json();
+        case 15:
+          rConfig = _context10.v;
+          if (rConfig.logo && rConfig.logo.url) {
+            currentRatingConfig = rConfig.logo;
+            lastRatingGeometry = rConfig.logo;
+            ratingImg.onload = () => {
+              updateLayersScale();
+              positionTicker();
+            };
+            ratingImg.src = rConfig.logo.url;
+            ratingImg.style.display = 'block';
+          }
+          _context10.n = 17;
+          break;
+        case 16:
+          ratingImg.style.display = 'none';
+          currentRatingConfig = null;
+        case 17:
+          _context10.n = 19;
+          break;
+        case 18:
+          _context10.p = 18;
+          _t7 = _context10.v;
+          ratingImg.style.display = 'none';
+          currentRatingConfig = null;
+        case 19:
+          _context10.n = 21;
+          break;
+        case 20:
+          ratingImg.style.display = 'none';
+          currentRatingConfig = null;
+        case 21:
+          updateLayersScale();
+          updateFontSizes();
+          if (!(channelAtStart !== activeChannel)) {
+            _context10.n = 22;
+            break;
+          }
+          return _context10.a(2);
+        case 22:
+          if (!currentTrack.title.toLowerCase().includes('ajánló')) {
+            if (secondsInTrack >= 10 && secondsInTrack <= 25) {
+              notifierTitle.innerText = currentTrack.title;
+              showNotifier.classList.add('active');
+            } else {
+              showNotifier.classList.remove('active');
+            }
+          } else {
+            showNotifier.classList.remove('active');
+          }
+          isEmbed = currentTrack.url.includes('archive.org') && !currentTrack.url.toLowerCase().endsWith('.mp4') || currentTrack.url.includes('ok.ru') || currentTrack.url.includes('vkvideo.ru') || currentTrack.url.includes('video_ext.php') || currentTrack.url.includes('vk.com');
+          clearTimeout(endTimerNext);
+          clearTimeout(endTimerBlackout);
+          currentTrackKey = trackKey;
+          msToEnd = trackEnd.getTime() - Date.now();
+          if (msToEnd > 0) {
+            endTimerNext = setTimeout(runTvEngine, msToEnd + 150);
+            if (isEmbed && msToEnd > 2000) {
+              endTimerBlackout = setTimeout(() => {
+                if (activeChannel !== channelAtStart || currentTrackKey !== trackKey) return;
+                var f = document.getElementById('embedFrame');
+                if (f) {
+                  f.style.display = 'none';
+                }
+                overlayWanted = true;
+                overlay.style.display = 'flex';
+                lastRenderedUrl = '';
+                isIframeLoaded = false;
+              }, msToEnd - 2000);
+            }
+          }
+          if (!isEmbed) {
+            _context10.n = 24;
+            break;
+          }
+          vid.pause();
+          vid.style.display = 'none';
+          embedFrame = document.getElementById('embedFrame');
+          if (!(Math.floor((Date.now() - trackStart.getTime()) / 1000) >= currentTrack.duration - 2)) {
+            _context10.n = 23;
+            break;
+          }
+          overlayWanted = true;
+          if (embedFrame) {
+            embedFrame.style.display = 'none';
+          }
+          overlay.style.display = 'flex';
+          overlay.innerText = "";
+          lastRenderedUrl = '';
+          isIframeLoaded = false;
+          return _context10.a(2);
+        case 23:
+          if (!isIframeLoaded || !embedFrame || lastRenderedUrl !== trackKey) {
+            isIframeLoaded = true;
+            lastRenderedUrl = trackKey;
+            triggerBlackoutIncert();
+            if (embedFrame) {
+              embedFrame.remove();
+            }
+            targetUrl = currentTrack.url;
+            finalSrc = "";
+            if (targetUrl.includes('vkvideo.ru') || targetUrl.includes('vk.com') || targetUrl.includes('video_ext.php')) {
+              targetUrl = targetUrl.replace(/\/\/(www\.|m\.)?vk\.(com|ru)\//, '//vkvideo.ru/');
+              vkMatch = targetUrl.match(/video(-?\d+)_(\d+)/);
+              if (vkMatch && !targetUrl.includes('video_ext.php')) {
+                targetUrl = `https://vkvideo.ru/video_ext.php?oid=${vkMatch[1]}&id=${vkMatch[2]}&hd=2`;
+              }
+              separator = targetUrl.includes('?') ? '&' : '?';
+              finalSrc = `${targetUrl}${separator}autoplay=1&js_api=1&t=${secondsInTrack}`;
+            } else {
+              if (targetUrl.includes('?')) {
+                targetUrl = targetUrl.split('?')[0];
+              }
+              if (targetUrl.includes('ok.ru/video/')) {
+                targetUrl = targetUrl.replace('ok.ru/video/', 'ok.ru/videoembed/');
+              }
+              finalSrc = secondsInTrack < 5 ? `${targetUrl}?autoplay=1` : `${targetUrl}?autoplay=1&fromTime=${secondsInTrack}`;
+            }
+            embedFrame = document.createElement('iframe');
+            embedFrame.id = 'embedFrame';
+            embedFrame.style.position = 'absolute';
+            embedFrame.style.top = '0';
+            embedFrame.style.left = '0';
+            embedFrame.style.width = '100%';
+            embedFrame.style.height = '100%';
+            embedFrame.style.border = 'none';
+            embedFrame.style.zIndex = '2';
+            embedFrame.allow = "autoplay; encrypted-media; fullscreen";
+            embedFrame.src = finalSrc;
+            container.appendChild(embedFrame);
+            embedFrame.style.display = 'block';
+            if (finalSrc.includes('vkvideo.ru') || finalSrc.includes('vk.com')) {
+              showVkMask();
+              forceVkUnmute(embedFrame);
+            } else {
+              hideVkMask();
+            }
+          } else {
+            if (embedFrame) {
+              embedFrame.style.display = 'block';
+            }
+          }
+          _context10.n = 25;
+          break;
+        case 24:
+          lastRenderedUrl = '';
+          isIframeLoaded = false;
+          _embedFrame = document.getElementById('embedFrame');
+          if (_embedFrame) _embedFrame.remove();
+          hideVkMask();
+          vid.style.display = 'block';
+          if (vid.src !== currentTrack.url || lastVideoKey !== trackKey) {
+            lastVideoKey = trackKey;
+            vid.src = currentTrack.url;
+            vid.load();
+            vid.currentTime = secondsInTrack;
+            triggerBlackoutIncert();
+            vid.muted = false;
+            vid.volume = 1.0;
+            vid.play().catch(() => {
+              vid.muted = true;
+              vid.play().then(() => {
+                setTimeout(() => {
+                  vid.muted = false;
+                  vid.volume = 1.0;
+                }, 200);
+              });
+            });
+          } else {
+            if (Math.abs(vid.currentTime - secondsInTrack) > 5) {
+              vid.currentTime = secondsInTrack;
+            }
+            if (vid.paused) {
+              vid.play().catch(e => {});
+            }
+            vid.muted = false;
+            vid.volume = 1.0;
+          }
+        case 25:
+          _context10.n = 27;
+          break;
+        case 26:
+          lastRenderedUrl = '';
+          isIframeLoaded = false;
+          currentTrackRatio = "";
+          showNotifier.classList.remove('active');
+          ratingImg.style.display = 'none';
+          currentRatingConfig = null;
+          vid.pause();
+          vid.style.display = 'none';
+          _embedFrame2 = document.getElementById('embedFrame');
+          if (_embedFrame2) _embedFrame2.remove();
+          archiveIframe.src = '';
+          archiveIframe.style.display = 'none';
+          overlayWanted = true;
+          currentTrackKey = '';
+          lblShow.innerText = "Betöltés...";
+          lblTime.innerText = "--:--";
+          overlay.style.display = 'flex';
+          overlay.innerText = "";
+        case 27:
+          _context10.n = 29;
+          break;
+        case 28:
+          _context10.p = 28;
+          _t8 = _context10.v;
+          overlayWanted = true;
+          showNotifier.classList.remove('active');
+          ratingImg.style.display = 'none';
+          currentRatingConfig = null;
+          vid.pause();
+          vid.style.display = 'none';
+          _embedFrame3 = document.getElementById('embedFrame');
+          if (_embedFrame3) _embedFrame3.remove();
+          overlay.style.display = 'flex';
+          overlay.innerText = "";
+        case 29:
+          return _context10.a(2);
+      }
+    }, _callee10, null, [[13, 18], [3, 9], [2, 28]]);
+  }));
+  return _runTvEngineOnce.apply(this, arguments);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  updateNotifierColor();
+  runTvEngine();
+  setInterval(runTvEngine, 5000);
+  setInterval(updateHuClockText, 1000);
+  initTicker();
+  setInterval(loadTickerConfig, 30000);
+  setInterval(evaluateTicker, 1000);
+  updateHuClockText();
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      console.log('Service worker regisztráció sikertelen:', err);
+    });
+  });
+}</script>
+</body>
+</html>
